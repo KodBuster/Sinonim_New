@@ -14,6 +14,9 @@ const NAV_ITEMS = [
   { label: "Колье", href: "/shop/pendants" },
   { label: "Браслеты", href: "/shop/bracelets" },
   { label: "Подарки", href: "/shop/gifts" },
+];
+
+const PROMOTION_NAV_ITEMS = [
   { label: "О бренде", href: "/about" },
   { label: "Блог", href: "/blog" },
 ];
@@ -78,6 +81,21 @@ export function Header({ overlay = false }: HeaderProps) {
         ref={headerRef}
         className="group/header fixed inset-x-0 top-0 z-[100] border-b border-transparent bg-white/20 backdrop-blur-[8px] transition-[background-color,border-color,backdrop-filter] duration-200 hover:border-[var(--color-brand-sand,#e8e8e8)] hover:bg-white hover:backdrop-blur-none"
       >
+        <div className="grid h-9 grid-cols-[76px_minmax(0,1fr)_76px] items-center gap-1 bg-[#dfe9d5] px-2 font-body text-[#263522] sm:grid-cols-[1fr_auto_1fr] sm:gap-4 sm:px-5">
+          <Link
+            href="/cart"
+            className="col-start-2 text-center text-[10px]/3 font-semibold hover:underline sm:text-[13px]"
+          >
+            Мы уже положили Вам подарок в корзину
+          </Link>
+          <nav aria-label="О компании" className="flex items-center justify-end gap-2 whitespace-nowrap text-[10px] sm:gap-5 sm:text-xs">
+            {PROMOTION_NAV_ITEMS.map(({ href, label }) => (
+              <Link key={href} href={href} className="inline-flex h-9 items-center hover:underline">
+                {label}
+              </Link>
+            ))}
+          </nav>
+        </div>
         {/* На мобилке лого не должно выталкивать избранное/корзину за край */}
         <div className="flex h-[60px] w-full min-w-0 items-center gap-0 overflow-x-clip px-2 md:h-[66px] md:overflow-visible md:px-4 lg:px-5">
           <Link
@@ -153,8 +171,7 @@ export function Header({ overlay = false }: HeaderProps) {
       {!overlay ? (
         <div
           aria-hidden
-          className="shrink-0"
-          style={{ height: "var(--site-header-height, 66px)" }}
+          className="h-[var(--site-header-height,97px)] shrink-0 md:h-[var(--site-header-height,103px)]"
         />
       ) : null}
     </>
