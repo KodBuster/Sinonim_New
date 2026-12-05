@@ -86,7 +86,7 @@ export function Header({ overlay = false }: HeaderProps) {
             href="/cart"
             className="col-start-2 text-center text-[10px]/3 font-semibold hover:underline sm:text-[13px]"
           >
-            Мы уже положили Вам подарок в корзину
+            МЫ УЖЕ ПОЛОЖИЛИ ВАМ ПОДАРОК В КОРЗИНУ
           </Link>
           <nav aria-label="О компании" className="flex items-center justify-end gap-2 whitespace-nowrap text-[10px] sm:gap-5 sm:text-xs">
             {PROMOTION_NAV_ITEMS.map(({ href, label }) => (
