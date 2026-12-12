@@ -56,7 +56,7 @@ function loadCart(): CartItem[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw) as CartItem[];
     return Array.isArray(parsed)
-      ? parsed.map((item) => ({
+      ? parsed.map((item) => isCartGift(item) ? { ...item, ...CART_GIFT } : ({
           ...item,
           name: getProductDisplayName(item.artNo, item.name),
         }))

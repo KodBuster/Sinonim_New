@@ -60,7 +60,7 @@ export function CartView() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-heading text-lg text-brand-olive-dark">{item.name}</p>
-                  <p className="mt-1 text-sm text-brand-muted">Подарок · 1 шт.</p>
+                  <p className="mt-1 text-sm text-brand-muted">{item.stoneLabel}</p>
                 </div>
                 <button type="button" onClick={() => removeItem(item.id)} className="text-sm text-brand-muted hover:text-brand-terracotta" aria-label={`Удалить: ${item.name}`}>
                   Удалить

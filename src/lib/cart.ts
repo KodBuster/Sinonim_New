@@ -17,10 +17,10 @@ export const CART_GIFT: CartItem = {
   productSlug: "upakovka-dlya-ukrasheniya-12897",
   artNo: "12897",
   name: "Упаковка для украшения",
-  image: "/redesign/synonym-logo.png",
+  image: "/images/olive-gift-packaging.webp",
   price: 0,
   stoneWeight: 0,
-  stoneLabel: "Подарок",
+  stoneLabel: "Подарочная упаковка - к каждому украшению бесплатно",
   size: null,
   quantity: 1,
 };

@@ -145,7 +145,7 @@ export function CartDrawer() {
                   </div>
                   <div className={styles.info}>
                     <p className={styles.name}>{item.name}</p>
-                    <p className={styles.variant}>Подарок · 1 шт.</p>
+                    <p className={styles.variant}>{item.stoneLabel}</p>
                   </div>
                   <button type="button" className={styles.remove} onClick={() => removeItem(item.id)} aria-label={`Удалить: ${item.name}`}>×</button>
                 </article>
