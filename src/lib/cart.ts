@@ -12,6 +12,22 @@ export type CartItem = {
 };
 
 export const CART_STORAGE_KEY = "sinonim-cart";
+export const CART_GIFT: CartItem = {
+  id: "gift-12897",
+  productSlug: "upakovka-dlya-ukrasheniya-12897",
+  artNo: "12897",
+  name: "Упаковка для украшения",
+  image: "/redesign/synonym-logo.png",
+  price: 0,
+  stoneWeight: 0,
+  stoneLabel: "Подарок",
+  size: null,
+  quantity: 1,
+};
+
+export function isCartGift(item: CartItem): boolean {
+  return item.id === CART_GIFT.id && item.artNo === CART_GIFT.artNo;
+}
 
 export function buildCartItemId(
   slug: string,

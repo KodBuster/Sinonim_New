@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/context/CartContext";
+import { isCartGift } from "@/lib/cart";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { formatPrice, getProductSizePrice, type Product, type ProductDetails } from "@/lib/products";
 import { FREE_DELIVERY_THRESHOLD } from "@/lib/checkout";
@@ -137,7 +138,18 @@ export function CartDrawer() {
           <div className={styles.items}>
             {items.length ? <>
               <p className={styles.ribbon}>Украшения, которые станут частью вашей истории</p>
-              {items.map((item) => <article className={styles.item} key={item.id}>
+              {items.map((item) => isCartGift(item) ? (
+                <article className={styles.item} key={item.id}>
+                  <div className={styles.image}>
+                    <ProductImage src={item.image} alt="" fill sizes="100px" className="object-contain" />
+                  </div>
+                  <div className={styles.info}>
+                    <p className={styles.name}>{item.name}</p>
+                    <p className={styles.variant}>Подарок · 1 шт.</p>
+                  </div>
+                  <button type="button" className={styles.remove} onClick={() => removeItem(item.id)} aria-label={`Удалить: ${item.name}`}>×</button>
+                </article>
+              ) : <article className={styles.item} key={item.id}>
                 <Link href={`/products/${item.productSlug}`} onClick={closeCart} className={styles.image}>
                   <ProductImage src={item.image} alt={item.name} fill sizes="100px" className={styles.photo} />
                 </Link>

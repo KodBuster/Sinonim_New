@@ -28,7 +28,7 @@ import {
   type PaymentMethod,
 } from "@/lib/checkout";
 import { formatPrice } from "@/lib/products";
-import type { CartItem } from "@/lib/cart";
+import { isCartGift, type CartItem } from "@/lib/cart";
 
 const initialForm: CheckoutFormData = {
   name: "",
@@ -626,6 +626,7 @@ export function CheckoutForm() {
                     <li key={item.id}>
                       <button
                         type="button"
+                        disabled={isCartGift(item)}
                         onClick={() => setPreviewItem(item)}
                         className="flex w-full gap-3 rounded-lg p-1 text-left transition-colors hover:bg-brand-sand/70"
                         aria-label={`Открыть карточку товара ${item.name}`}

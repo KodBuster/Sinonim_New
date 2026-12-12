@@ -45,6 +45,7 @@
  *   SYNC_DST_SET=Свойство: Set
  *   SYNC_SKIP_IF_UNCHANGED=true
  *   SYNC_WORK_DIR=./tmp/1c-sync
+ *   SYNC_PACKAGING_STOCK — фактический остаток упаковки 12897, если импорт обнуляет отсутствующие товары.
  */
 
 import { createHash } from "node:crypto";
@@ -61,6 +62,7 @@ loadEnvFile(join(root, ".env"));
 const args = new Set(process.argv.slice(2));
 const dryRun = args.has("--dry-run");
 const localFileArg = getArgValue("--file");
+const PACKAGING_SKU = "12897";
 
 const config = {
   baseUrl: (process.env.ADVANTSHOP_BASE_URL || "").replace(/\/$/, ""),
@@ -139,7 +141,8 @@ async function main() {
 
   const raw = readFileSync(sourcePath);
   const text = decodeCsvBuffer(raw);
-  const hash = sha1(text);
+  const advantCsv = transformToAdvantShopCsv(text);
+  const hash = sha1(advantCsv);
   const hashPath = join(config.workDir, "last-hash.txt");
 
   if (config.skipIfUnchanged && existsSync(hashPath)) {
@@ -150,7 +153,6 @@ async function main() {
     }
   }
 
-  const advantCsv = transformToAdvantShopCsv(text);
   const outPath = join(config.workDir, "advantshop-import.csv");
   writeFileSync(outPath, advantCsv, "utf8");
   console.log(`[sync] prepared AdvantShop CSV: ${outPath}`);
@@ -308,6 +310,7 @@ function transformToAdvantShopCsv(sourceText) {
   const byKey = new Map();
   /** @type {string[]} */
   const duplicateKeys = [];
+  let hasPackagingStock = false;
 
   for (const line of lines.slice(1)) {
     const cols = parseCsvLine(line, delimiter);
@@ -321,6 +324,11 @@ function transformToAdvantShopCsv(sourceText) {
 
     if (!artNo) continue;
 
+    if (artNo === PACKAGING_SKU || offer === PACKAGING_SKU) {
+      if (!Number.isFinite(Number(amount)) || Number(amount) <= 0) continue;
+      hasPackagingStock = true;
+    }
+
     const key = `${artNo}\0${offer}`;
     if (byKey.has(key)) {
       duplicateKeys.push(`${artNo}/${offer}`);
@@ -333,6 +341,14 @@ function transformToAdvantShopCsv(sourceText) {
       escapeCsv(weight),
       escapeCsv(set),
     ]);
+  }
+
+  const packagingStock = process.env.SYNC_PACKAGING_STOCK?.trim();
+  if (!hasPackagingStock && packagingStock) {
+    if (!/^\d+$/.test(packagingStock) || !Number.isSafeInteger(Number(packagingStock)) || Number(packagingStock) < 1) {
+      throw new Error("SYNC_PACKAGING_STOCK must be a positive integer");
+    }
+    byKey.set(PACKAGING_SKU, [PACKAGING_SKU, PACKAGING_SKU, packagingStock, "", "", ""]);
   }
 
   for (const cols of byKey.values()) {

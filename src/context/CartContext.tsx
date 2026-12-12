@@ -11,7 +11,9 @@ import {
 } from "react";
 import {
   buildCartItemId,
+  CART_GIFT,
   CART_STORAGE_KEY,
+  isCartGift,
   getCartCount,
   getCartTotal,
   type CartItem,
@@ -45,6 +47,7 @@ type CartContextValue = {
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
+const GIFT_ADDED_KEY = "sinonim-gift-12897-added";
 
 function loadCart(): CartItem[] {
   if (typeof window === "undefined") return [];
@@ -75,7 +78,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const closeCart = useCallback(() => setIsOpen(false), []);
 
   useEffect(() => {
-    setItems(loadCart());
+    const saved = loadCart();
+    let initialItems = saved;
+    try {
+      if (!localStorage.getItem(GIFT_ADDED_KEY)) {
+        if (!saved.some(isCartGift)) {
+          initialItems = [...saved, CART_GIFT];
+          saveCart(initialItems);
+        }
+        localStorage.setItem(GIFT_ADDED_KEY, "1");
+      }
+    } catch {
+      if (!saved.some(isCartGift)) initialItems = [...saved, CART_GIFT];
+    }
+    setItems(initialItems);
     setIsReady(true);
   }, []);
 
@@ -141,7 +157,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           const patch = updateMap.get(item.id);
           const nextWeight = patch ? patch.freshWeight : item.stoneWeight;
           const nextLabel = patch ? patch.freshLabel : item.stoneLabel;
-          const nextId = buildCartItemId(item.productSlug, nextWeight, item.size);
+          const nextId = isCartGift(item) ? item.id : buildCartItemId(item.productSlug, nextWeight, item.size);
 
           const existing = merged.get(nextId);
           if (existing) {
@@ -174,7 +190,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isReady) return;
-    saveCart(items);
+    try { saveCart(items); } catch { /* Storage may be unavailable. */ }
   }, [items, isReady]);
 
   const addItem = useCallback((input: AddToCartInput) => {
@@ -216,7 +232,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return;
     }
     setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, quantity } : item))
+      prev.map((item) => (item.id === id && !isCartGift(item) ? { ...item, quantity } : item))
     );
   }, []);
 

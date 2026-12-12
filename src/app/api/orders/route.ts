@@ -5,7 +5,7 @@ import {
   isAdvantShopConfigured,
   isAdvantShopOrdersEnabled,
 } from "@/lib/advantshop/config";
-import type { CartItem } from "@/lib/cart";
+import { CART_GIFT, getCartTotal, isCartGift, type CartItem } from "@/lib/cart";
 import {
   getDeliveryFee,
   validateCheckoutForm,
@@ -37,6 +37,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Корзина пуста" }, { status: 400 });
   }
 
+  const includesGift = body.items.some(isCartGift);
+  if (includesGift) {
+    body.items = [...body.items.filter((item) => !isCartGift(item)), CART_GIFT];
+  }
+
   const consentError = validatePersonalDataConsent(Boolean(body.personalDataConsent));
   if (consentError) {
     return NextResponse.json({ error: consentError }, { status: 400 });
@@ -58,9 +63,9 @@ export async function POST(request: Request) {
   }
 
   const subtotal =
-    typeof body.subtotal === "number"
+    !includesGift && typeof body.subtotal === "number"
       ? body.subtotal
-      : body.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      : getCartTotal(body.items);
   const deliveryFee = getDeliveryFee(customer.deliveryMethod, subtotal);
   const total = subtotal + deliveryFee;
   const paymentMethod: PaymentMethod = customer.paymentMethod;
@@ -80,7 +85,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const stockCheck = await checkCartItemsStock(body.items);
+    const stockCheck = await checkCartItemsStock(body.items.filter((item) => !isCartGift(item)));
     if (!stockCheck.ok) {
       return NextResponse.json(
         {

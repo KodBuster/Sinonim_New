@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { useCart } from "@/context/CartContext";
+import { isCartGift } from "@/lib/cart";
 import { formatPrice } from "@/lib/products";
 
 export function CartView() {
@@ -52,7 +53,20 @@ export function CartView() {
 
         <div className="grid lg:grid-cols-3 gap-8 lg:gap-10">
           <div className="lg:col-span-2 space-y-4">
-            {items.map((item) => (
+            {items.map((item) => isCartGift(item) ? (
+              <article key={item.id} className="flex items-center gap-4 rounded-xl bg-brand-surface p-4 shadow-sm md:p-5">
+                <div className="relative h-24 w-24 shrink-0">
+                  <ProductImage src={item.image} alt="" fill sizes="96px" className="object-contain" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="font-heading text-lg text-brand-olive-dark">{item.name}</p>
+                  <p className="mt-1 text-sm text-brand-muted">Подарок · 1 шт.</p>
+                </div>
+                <button type="button" onClick={() => removeItem(item.id)} className="text-sm text-brand-muted hover:text-brand-terracotta" aria-label={`Удалить: ${item.name}`}>
+                  Удалить
+                </button>
+              </article>
+            ) : (
               <article
                 key={item.id}
                 className="flex gap-4 md:gap-6 bg-brand-surface rounded-xl p-4 md:p-5 shadow-sm"
