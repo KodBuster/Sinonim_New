@@ -15,7 +15,7 @@ export const metadata = buildPageMetadata({
 export default function HomePage() {
   return (
     <>
-      <link rel="stylesheet" href="/redesign/site.css?v=social-products-two-lines" precedence="home" />
+      <link rel="stylesheet" href="/redesign/site.css?v=winter-promos-2" precedence="home" />
       <JsonLd data={buildHomeJsonLd()} />
       <RedesignHome socialProducts={homeSocialProducts} />
       <Footer />
