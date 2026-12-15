@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useFavorites } from "@/context/FavoritesContext";
 import { formatPrice, type RedesignProduct } from "./data";
 
-export function ProductCard({ product }: { product: RedesignProduct }) {
+export function ProductCard({ product, image }: { product: RedesignProduct; image?: string }) {
   const { isFavorite, toggleItem } = useFavorites();
   const fav = isFavorite(product.slug);
 
@@ -15,7 +15,10 @@ export function ProductCard({ product }: { product: RedesignProduct }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className="product-image from-catalog"
-            src={product.image}
+            src={image || product.image}
+            onError={({ currentTarget }) => {
+              if (currentTarget.getAttribute("src") !== product.image) currentTarget.src = product.image;
+            }}
             alt={product.name}
             loading="lazy"
           />

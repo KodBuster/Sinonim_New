@@ -107,7 +107,7 @@ export const PRODUCTS: RedesignProduct[] = [
     price: 33900,
     sku: "JYN60328L-47",
     slug: "kole-0-2-karat-serebro-925-12890",
-    image: `${ASSET}/products/n01.jpg`,
+    image: `${ASSET}/products/JYN60328L.webp`,
   },
   {
     id: "b01",
@@ -116,7 +116,7 @@ export const PRODUCTS: RedesignProduct[] = [
     price: 39950,
     sku: "JYB50576L-5",
     slug: "braslet-s-brilliantom-0-2-karat-serebro-925-12894",
-    image: `${ASSET}/products/b01.jpg`,
+    image: `${ASSET}/products/JYB50576L.webp`,
   },
 ];
 

@@ -1,4 +1,9 @@
 import { RedesignHome } from "@/components/redesign/RedesignHome";
+import { PRODUCTS } from "@/components/redesign/data";
+import { getCatalogProducts } from "@/lib/products-service";
+import { findProductBySlug } from "@/lib/product-slug";
+import { resolveProductImageUrl } from "@/lib/advantshop/images";
+import { getProductDisplayImage } from "@/lib/product-display-images";
 import { homeSocialProducts } from "@/lib/home-social-products";
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -12,12 +17,23 @@ export const metadata = buildPageMetadata({
   path: "/",
 });
 
-export default function HomePage() {
+export const revalidate = 300;
+
+export default async function HomePage() {
+  const catalog = await getCatalogProducts();
+  const productImages: Record<string, string> = {};
+  for (const { id, slug } of PRODUCTS) {
+    const product = findProductBySlug(catalog, slug);
+    if (!product) continue;
+    const image = getProductDisplayImage(product.artNo, product.slug, product.image);
+    if (image) productImages[id] = resolveProductImageUrl(image);
+  }
+
   return (
     <>
       <link rel="stylesheet" href="/redesign/site.css?v=winter-promos-2" precedence="home" />
       <JsonLd data={buildHomeJsonLd()} />
-      <RedesignHome socialProducts={homeSocialProducts} />
+      <RedesignHome socialProducts={homeSocialProducts} productImages={productImages} />
       <Footer />
     </>
   );
