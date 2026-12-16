@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { secondGalleryPhoto } from "@/lib/product-display-images";
+import { modelPreviewStyle, secondGalleryPhoto } from "@/lib/product-display-images";
 
 type Props = { slug: string; photo?: string };
 
@@ -55,7 +55,7 @@ export function ProductHoverPhoto({ slug, photo }: Props) {
     <span ref={layer} aria-hidden="true" className="product-hover-photo" data-ready={!!src && loaded === src}>
       {src && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={src} src={src} alt="" onLoad={() => setLoaded(src)} />
+        <img key={src} src={src} alt="" style={modelPreviewStyle(slug)} onLoad={() => setLoaded(src)} />
       )}
     </span>
   );

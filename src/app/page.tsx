@@ -21,13 +21,15 @@ export const revalidate = 300;
 
 export default async function HomePage() {
   const catalog = await getCatalogProducts();
-  const productImages: Record<string, { image: string; photo?: string }> = {};
-  for (const { id, slug } of PRODUCTS) {
-    const product = findProductBySlug(catalog, slug);
+  const productImages: Record<string, { image: string; photo?: string; price: number; slug: string }> = {};
+  for (const { id, slug, sku } of PRODUCTS) {
+    const product = catalog.find(item => item.artNo === sku) ?? findProductBySlug(catalog, slug);
     if (!product) continue;
     const image = getProductDisplayImage(product.artNo, product.slug, product.image);
     const photo = secondGalleryPhoto(product.images);
-    if (image) productImages[id] = {
+    productImages[id] = {
+      price: product.price,
+      slug: product.slug,
       image: resolveProductImageUrl(image),
       photo: photo && resolveProductImageUrl(photo),
     };

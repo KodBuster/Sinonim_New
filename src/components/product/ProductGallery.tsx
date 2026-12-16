@@ -17,11 +17,12 @@ import { useCart } from "@/context/CartContext";
 import { trackAddToCart } from "@/lib/analytics/metrika";
 import { formatPrice, type CategorySlug } from "@/lib/products";
 import { galleryObjectFitForSrc } from "@/lib/product-media";
+import { modelPreviewStyle } from "@/lib/product-display-images";
 import { formatInsertMassLabel } from "@/lib/synthetic-diamond-labels";
 import { useProductSelection } from "./ProductSelectionContext";
 
 type GallerySlide =
-  | { type: "image"; src: string }
+  | { type: "image"; src: string; thumbnailStyle?: CSSProperties }
   | { type: "video"; src: string };
 
 type ProductGalleryProps = {
@@ -320,6 +321,7 @@ function GalleryThumbnails({
                         ? "object-cover"
                         : realIndex === topSlide ? "object-contain object-top" : "object-contain"
                     }
+                    style={slide.thumbnailStyle}
                     sizes={thumbImageSizes}
                   />
                 )}
@@ -1686,9 +1688,10 @@ export function ProductGallery({
 }: ProductGalleryProps) {
   const slides = useMemo(() => {
     const uniqueImages = images.filter((img, i, arr) => arr.indexOf(img) === i);
-    const items: GallerySlide[] = uniqueImages.map((src) => ({
+    const items: GallerySlide[] = uniqueImages.map((src, index) => ({
       type: "image",
       src,
+      thumbnailStyle: index === 1 ? modelPreviewStyle(slug) : undefined,
     }));
 
     if (videoUrl) {
@@ -1696,7 +1699,7 @@ export function ProductGallery({
     }
 
     return items;
-  }, [images, videoUrl]);
+  }, [images, slug, videoUrl]);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);

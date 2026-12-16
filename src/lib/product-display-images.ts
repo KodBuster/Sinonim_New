@@ -1,5 +1,12 @@
 import { resolveProductDisplaySku } from "./product-display-names";
 
+// The pendant sits 58% down the tall portrait for «Письмо счастья».
+export function modelPreviewStyle(slug: string) {
+  return slug.endsWith("-12869")
+    ? { objectFit: "cover" as const, objectPosition: "50% 70%" }
+    : undefined;
+}
+
 export function getProductDisplayImage(artNo: string | undefined, slug: string, fallback: string): string {
   const sku = resolveProductDisplaySku(artNo);
   if (sku === "191-048025" || slug.endsWith("-11545")) return "/images/191-048025_1.png";

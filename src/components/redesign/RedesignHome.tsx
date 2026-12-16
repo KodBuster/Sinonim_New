@@ -107,7 +107,7 @@ type SocialProduct = { name: string; image: string; price: number; href: string 
 
 export function RedesignHome({ socialProducts, productImages }: {
   socialProducts: Record<string, SocialProduct>;
-  productImages: Record<string, { image: string; photo?: string }>;
+  productImages: Record<string, { image: string; photo?: string; price: number; slug: string }>;
 }) {
   const [slide, setSlide] = useState(0);
   const heroTimer = useRef<ReturnType<typeof setInterval> | null>(null);
