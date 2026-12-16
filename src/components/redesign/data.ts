@@ -202,7 +202,7 @@ export const JOURNAL = [
   {
     tag: "ГИД",
     title: "Бережный уход",
-    href: "/blog",
+    href: "/blog/uhod-za-ukrasheniyami",
     image: `${ASSET}/blog/blog-care-v02.webp`,
   },
 ] as const;

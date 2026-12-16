@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { BlogArticleLayout } from "@/components/blog/BlogArticleLayout";
 import { ChooseJewelryArticle } from "@/components/blog/articles/ChooseJewelryArticle";
 import { GiftJewelryArticle } from "@/components/blog/articles/GiftJewelryArticle";
+import { JewelryCareArticle } from "@/components/blog/articles/JewelryCareArticle";
 import { SilverTrendArticle } from "@/components/blog/articles/SilverTrendArticle";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -44,14 +45,16 @@ const ARTICLE_CONTENT: Record<
     ),
   },
   "kak-vybrat-yuvelirnoe-ukrashenie-v-podarok": {
-    intro:
-      "Как выбрать ювелирное украшение в подарок и попасть точно в сердце: вкус человека, образ жизни, размер, металл и личная деталь.",
+    intro: "Есть подарки, которые радуют в момент вручения. А есть те, которые остаются с человеком на годы — и со временем обрастают собственными воспоминаниями.",
     body: <GiftJewelryArticle />,
   },
   "kak-vybrat-ukrashenie-sem-pravil": {
-    intro:
-      "Семь правил идеальной покупки: как выбрать украшение, которое станет «тем самым» и будет носиться каждый день.",
+    intro: "Семь правил идеальной покупки: как выбрать украшение, которое станет «тем самым» и будет носиться каждый день.",
     body: <ChooseJewelryArticle />,
+  },
+  "uhod-za-ukrasheniyami": {
+    intro: "Чтобы серебро оставалось светлым, а камень ярким, соблюдайте простые правила.",
+    body: <JewelryCareArticle />,
   },
   "serebro-glavnyy-yuvelirnyy-trend": {
     intro:
