@@ -146,6 +146,7 @@ function GalleryThumbnails({
   const listRef = useRef<HTMLDivElement>(null);
   const wheelLockRef = useRef(false);
   const initKeyRef = useRef<string | null>(null);
+  const [topSlide, setTopSlide] = useState(0);
 
   // Окошко = высота главного кадра (верх↔низ вровень); стрелки снаружи
   const columnHeight =
@@ -271,6 +272,11 @@ function GalleryThumbnails({
       >
         <div
           ref={listRef}
+          onScroll={(event) => {
+            if (stepSize && slides.length) {
+              setTopSlide(Math.round(event.currentTarget.scrollTop / stepSize) % slides.length);
+            }
+          }}
           className="flex h-full max-h-full flex-col gap-3 overflow-y-auto overscroll-contain [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         >
           {loopSlides.map((slide, index) => {
@@ -287,7 +293,7 @@ function GalleryThumbnails({
                 }
                 aria-pressed={activeIndex === realIndex}
                 className={`relative shrink-0 overflow-hidden bg-white transition-opacity hover:opacity-80 ${
-                  snapMode ? "rounded-2xl" : thumbClassName
+                  snapMode ? "rounded-none" : thumbClassName
                 }`}
                 style={
                   snapMode && thumbHeight != null
@@ -312,7 +318,7 @@ function GalleryThumbnails({
                     className={
                       galleryObjectFitForSrc(slide.src) === "cover"
                         ? "object-cover"
-                        : "object-contain"
+                        : realIndex === topSlide ? "object-contain object-top" : "object-contain"
                     }
                     sizes={thumbImageSizes}
                   />
@@ -365,6 +371,12 @@ function ThumbScrollArrow({
   );
 }
 
+function fitSquarePhoto(image: HTMLImageElement) {
+  if (!image.naturalWidth || image.naturalWidth !== image.naturalHeight) return;
+  image.dataset.squarePhoto = "true";
+  image.style.objectFit = "cover";
+}
+
 function GalleryMainMedia({
   slide,
   name,
@@ -397,6 +409,7 @@ function GalleryMainMedia({
       key={slide.src}
       src={slide.src}
       alt={name}
+      onLoad={(event) => fitSquarePhoto(event.currentTarget)}
       fill
       className={objectFit === "cover" ? "object-cover" : "object-contain"}
       sizes={imageSizes}
@@ -664,7 +677,7 @@ function MobileImageZoom({ src, alt, onClose }: MobileImageZoomProps) {
         onTouchEnd={handleTouchEnd}
       >
         <div
-          className="relative aspect-square w-full max-w-md will-change-transform"
+          className="relative aspect-square has-[[data-square-photo]]:aspect-[4/5] w-full max-w-md will-change-transform"
           style={{
             transform: `translate(${position.x}px, ${position.y}px) scale(${scale})`,
           }}
@@ -672,6 +685,7 @@ function MobileImageZoom({ src, alt, onClose }: MobileImageZoomProps) {
           <ProductImage
             src={src}
             alt={alt}
+            onLoad={(event) => fitSquarePhoto(event.currentTarget)}
             fill
             className="object-contain"
             sizes="100vw"
@@ -793,7 +807,7 @@ function MobileProductGallery({
       )}
 
       <div
-        className="relative mx-1 aspect-square w-[calc(100%-0.5rem)] max-h-[calc(100dvh-var(--site-header-height,4rem)-5rem)] overflow-hidden rounded-xl bg-white touch-pan-y"
+        className="relative mx-auto aspect-square w-[calc(100%-0.5rem)] [--frame-height:calc(100dvh_-_var(--site-header-height,4rem)_-_5rem)] max-h-[var(--frame-height)] has-[[data-square-photo]]:aspect-[4/5] has-[[data-square-photo]]:max-w-[calc(var(--frame-height)*0.8)] overflow-hidden rounded-xl bg-white touch-pan-y"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
@@ -1063,7 +1077,7 @@ function ModalThumbsColumn({
         name={name}
         activeIndex={activeIndex}
         onActiveIndexChange={onActiveIndexChange}
-        thumbClassName="aspect-[3/4] w-full rounded-xl"
+        thumbClassName="aspect-[3/4] w-full rounded-none"
         thumbImageSizes="120px"
         isVideoActive={Boolean(isVideoActive)}
         thumbListClassName="max-h-full self-start"
@@ -1108,7 +1122,7 @@ function ModalGalleryView({
       <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
         <div
           ref={tvFrameRef}
-          className="relative aspect-square h-full max-h-full max-w-full w-auto overflow-hidden rounded-xl bg-white"
+          className="relative aspect-square has-[[data-square-photo]]:aspect-[4/5] h-full max-h-full max-w-full w-auto overflow-hidden rounded-xl bg-white"
         >
           <GalleryMainMedia
             slide={activeSlide}
@@ -1704,7 +1718,7 @@ export function ProductGallery({
           name={name}
           activeIndex={activeIndex}
           onActiveIndexChange={setActiveIndex}
-          thumbClassName="aspect-[3/4] w-full rounded-xl"
+          thumbClassName="aspect-[3/4] w-full rounded-none"
           /* Высота через .pdp-gallery-main → --pdp-gallery-main-max-h (см. globals.css) */
           mainClassName="pdp-gallery-main aspect-[4/5] !flex-none w-auto max-w-full min-h-0 rounded-xl"
           mainObjectFit="contain"

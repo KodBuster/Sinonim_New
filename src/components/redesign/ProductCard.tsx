@@ -1,15 +1,16 @@
 "use client";
 
+import { ProductHoverPhoto } from "@/components/catalog/ProductHoverPhoto";
 import Link from "next/link";
 import { useFavorites } from "@/context/FavoritesContext";
 import { formatPrice, type RedesignProduct } from "./data";
 
-export function ProductCard({ product, image }: { product: RedesignProduct; image?: string }) {
+export function ProductCard({ product, image, photo }: { product: RedesignProduct; image?: string; photo?: string }) {
   const { isFavorite, toggleItem } = useFavorites();
   const fav = isFavorite(product.slug);
 
   return (
-    <article className="product-card">
+    <article data-product-preview className="product-card">
       <div className="card-media">
         <Link href={`/products/${product.slug}`} aria-label={`Открыть ${product.name}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -22,6 +23,7 @@ export function ProductCard({ product, image }: { product: RedesignProduct; imag
             alt={product.name}
             loading="lazy"
           />
+          <ProductHoverPhoto slug={product.slug} photo={photo} />
         </Link>
         <button
           type="button"

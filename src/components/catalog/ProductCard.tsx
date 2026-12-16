@@ -1,9 +1,10 @@
-﻿import { ProductImage } from "@/components/catalog/ProductImage";
+﻿import { ProductHoverPhoto } from "@/components/catalog/ProductHoverPhoto";
+import { ProductImage } from "@/components/catalog/ProductImage";
 import Link from "next/link";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { formatPrice, type Product } from "@/lib/products";
-import { getProductDisplayImage } from "@/lib/product-display-images";
+import { getProductDisplayImage, secondGalleryPhoto } from "@/lib/product-display-images";
 
 type ProductCardProps = {
   product: Product;
@@ -29,6 +30,7 @@ export function ProductCard({
           className="object-cover group-hover:scale-105 transition-transform duration-500"
           sizes="(max-width: 768px) 50vw, 25vw"
         />
+        <ProductHoverPhoto key={product.slug} slug={product.slug} photo={secondGalleryPhoto(product.images)} />
       </Link>
       {displayBadge && (
         <span
@@ -46,7 +48,7 @@ export function ProductCard({
   );
 
   return (
-    <article className="group bg-brand-surface rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+    <article data-product-preview className="group bg-brand-surface rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
       {revealImageOnScroll ? (
         <ScrollReveal delayMs={revealDelayMs}>{imageBlock}</ScrollReveal>
       ) : (

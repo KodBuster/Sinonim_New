@@ -107,7 +107,7 @@ type SocialProduct = { name: string; image: string; price: number; href: string 
 
 export function RedesignHome({ socialProducts, productImages }: {
   socialProducts: Record<string, SocialProduct>;
-  productImages: Record<string, string>;
+  productImages: Record<string, { image: string; photo?: string }>;
 }) {
   const [slide, setSlide] = useState(0);
   const heroTimer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -426,7 +426,7 @@ export function RedesignHome({ socialProducts, productImages }: {
               ref={featuredRail}
             >
               {featuredProducts.map((p) => (
-                <ProductCard key={p.id} product={p} image={productImages[p.id]} />
+                <ProductCard key={p.id} product={p} {...productImages[p.id]} />
               ))}
             </div>
           </div>
@@ -477,7 +477,7 @@ export function RedesignHome({ socialProducts, productImages }: {
           </div>
           <div className="cards-scroll" id="bestseller-scroll">
             {bestsellers.map((p) => (
-              <ProductCard key={p.id} product={p} image={productImages[p.id]} />
+              <ProductCard key={p.id} product={p} {...productImages[p.id]} />
             ))}
           </div>
         </section>

@@ -3,7 +3,7 @@ import { PRODUCTS } from "@/components/redesign/data";
 import { getCatalogProducts } from "@/lib/products-service";
 import { findProductBySlug } from "@/lib/product-slug";
 import { resolveProductImageUrl } from "@/lib/advantshop/images";
-import { getProductDisplayImage } from "@/lib/product-display-images";
+import { getProductDisplayImage, secondGalleryPhoto } from "@/lib/product-display-images";
 import { homeSocialProducts } from "@/lib/home-social-products";
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -21,12 +21,16 @@ export const revalidate = 300;
 
 export default async function HomePage() {
   const catalog = await getCatalogProducts();
-  const productImages: Record<string, string> = {};
+  const productImages: Record<string, { image: string; photo?: string }> = {};
   for (const { id, slug } of PRODUCTS) {
     const product = findProductBySlug(catalog, slug);
     if (!product) continue;
     const image = getProductDisplayImage(product.artNo, product.slug, product.image);
-    if (image) productImages[id] = resolveProductImageUrl(image);
+    const photo = secondGalleryPhoto(product.images);
+    if (image) productImages[id] = {
+      image: resolveProductImageUrl(image),
+      photo: photo && resolveProductImageUrl(photo),
+    };
   }
 
   return (

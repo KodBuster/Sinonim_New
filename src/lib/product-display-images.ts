@@ -11,3 +11,7 @@ export function getProductDisplayImages(artNo: string | undefined, slug: string,
   const first = getProductDisplayImage(artNo, slug, images[0] ?? "");
   return first ? [first, ...images.slice(1).filter(image => image !== first)] : images;
 }
+
+export function secondGalleryPhoto(images?: string[]): string | undefined {
+  return images?.find((image) => image && image !== images[0]);
+}
