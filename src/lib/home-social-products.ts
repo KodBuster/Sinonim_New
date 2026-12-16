@@ -28,10 +28,10 @@ export const socialProductsBySlug = [
     variants: [{ article: "191-006010-1", size: "16.5", price: 8900 }],
   },
   {
-    slug: "sergi-s-brilliantom-0-2-karat-serebro-925-12884",
-    name: getProductDisplayName("JYE60328L", "Серьги-пусеты"),
-    image: "/images/social-JYE60328L.webp",
-    variants: [{ article: "JYE60328L", size: "", price: 29900 }],
+    slug: "sergi-s-brilliantom-0-2-karat-serebro-925-12895",
+    name: getProductDisplayName("JYE60210L", "Серьги-пусеты"),
+    image: "/images/JYE60210L_1.png",
+    variants: [{ article: "JYE60210L", size: "", price: 59500 }],
   },
   {
     slug: "sergi-pusety-iz-serebra-925-s-ogranennymi-sinteticheskimi-almazami-0-258-g-1-29-karat-serebro-925-12847",
