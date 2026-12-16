@@ -125,8 +125,8 @@ export const BESTSELLER_ORDER = ["r01", "e01", "n01", "r02", "b01", "r03"] as co
 
 export const HERO_SLIDES = [
   {
-    desktop: `${ASSET}/hero/desktop/hero-01-v02.webp`,
-    mobile: `${ASSET}/hero/mobile/hero-01-v02.webp`,
+    desktop: `${ASSET}/hero/desktop/hero-01-v03.webp`,
+    mobile: `${ASSET}/hero/mobile/hero-01-v03.webp`,
     eyebrow: "МАЛЕНЬКОЕ «ДА» СЕБЕ",
     title: "Хочу. Просто потому, что красиво.",
     description: "То самое колье, которое хочется надеть сразу — и улыбнуться своему отражению.",
@@ -134,8 +134,8 @@ export const HERO_SLIDES = [
     cta: "Найти своё колье",
   },
   {
-    desktop: `${ASSET}/hero/desktop/hero-02-v03.webp`,
-    mobile: `${ASSET}/hero/mobile/hero-02-v03.webp`,
+    desktop: `${ASSET}/hero/desktop/hero-02-v04.webp`,
+    mobile: `${ASSET}/hero/mobile/hero-02-v04.webp`,
     eyebrow: "ПОДАРОК СЕБЕ",
     title: "Увидеть. Влюбиться. Надеть.",
     description: "Серьги, в которых хочется ловить каждый взгляд и улыбаться своему отражению. Осталось выбрать свои.",
@@ -143,8 +143,8 @@ export const HERO_SLIDES = [
     cta: "Выбрать свои серьги",
   },
   {
-    desktop: `${ASSET}/hero/desktop/hero-03-v02.webp`,
-    mobile: `${ASSET}/hero/mobile/hero-03-v02.webp`,
+    desktop: `${ASSET}/hero/desktop/hero-03-v03.webp`,
+    mobile: `${ASSET}/hero/mobile/hero-03-v03.webp`,
     eyebrow: "КОЛЬЦА",
     title: "Ещё один взгляд на руку.",
     description: "Поправить воротник, поймать огни города в гранях кольца и улыбнуться. Моё.",
