@@ -1022,7 +1022,30 @@ body { display: block !important; }
 @media (max-width: 680px) {
   .synonym-redesign-root .hero-slide[data-slide="1"] .hero-copy {
     justify-content: flex-start;
-    padding-top: clamp(102px, 16svh, 128px);
+    padding-top: calc(var(--site-header-height, 100px) + clamp(24px, 5svh, 44px));
+    padding-bottom: 0;
+  }
+  .synonym-redesign-root .hero-slide[data-slide="1"] .hero-kicker {
+    margin-bottom: 8px;
+  }
+  .synonym-redesign-root .hero-slide[data-slide="1"] .hero-copy h1 {
+    max-width: 100%;
+    font-size: clamp(29px, min(9vw, 5svh), 40px);
+    margin-bottom: 8px;
+    text-wrap: balance;
+  }
+  .synonym-redesign-root .hero-slide[data-slide="1"] .hero-copy p {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .synonym-redesign-root .hero-slide[data-slide="1"] .hero-cta {
+    margin-top: 12px;
+    padding-block: 12px;
+    min-height: 44px;
+  }
+  .synonym-redesign-root .hero-slide[data-slide="1"] .hero-photo img {
+    min-height: 550px;
+    object-position: center 74%;
   }
   .synonym-redesign-root .hero-slide[data-slide="1"] .hero-shade {
     background: linear-gradient(180deg, #24190899, #24190877 42%, transparent 68%);
