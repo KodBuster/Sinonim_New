@@ -16,21 +16,6 @@ export function ProductCard({ product, image, photo, price, slug }: {
   const productSlug = slug ?? product.slug;
   const fav = isFavorite(productSlug);
 
-  if (!slug && product.sku === "192-046035") {
-    return (
-      <article className="product-card">
-        <div className="card-media">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="product-image from-catalog" src={product.image} alt={product.name} loading="lazy" />
-        </div>
-        <div className="card-details">
-          <span className="card-name product-preview-title">{product.name}</span>
-          <span className="text-sm">Сейчас недоступно</span>
-        </div>
-      </article>
-    );
-  }
-
   return (
     <article data-product-preview className="product-card">
       <div className="card-media">
