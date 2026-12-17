@@ -48,7 +48,7 @@ export function ProductRecommendations({ products }: { products: Product[] }) {
 
           return (
             <div key={product.id} className={visibility}>
-              <ProductCard product={product} />
+              <ProductCard product={product} portrait />
             </div>
           );
         })}

@@ -507,7 +507,7 @@ function parseProperty(
   for (const property of properties) {
     const name = (property.propertyName ?? property.name ?? "").toLowerCase();
     if (keywords.some((keyword) => name.includes(keyword))) {
-      const value = (property.propertyValue ?? property.value)?.trim();
+      const value = String(property.propertyValue ?? property.value ?? "").trim();
       if (value) return value;
     }
   }
@@ -870,6 +870,7 @@ export function mapProductDetails(
     cut:
       parseProperty(properties, ["огранк", "cut", "brilliant", "гранен"]) ??
       "Круглая (57 граней)",
+    stoneSize: parseProperty(properties, ["размер камня"]),
     color: parseProperty(properties, ["цвет", "color"]) ?? "2",
     clarity: parseProperty(properties, ["чистот", "clarity"]) ?? "5",
     metal:

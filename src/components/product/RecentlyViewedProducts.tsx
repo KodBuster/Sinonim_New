@@ -103,7 +103,7 @@ export function RecentlyViewedProducts({ product }: { product: Product }) {
       >
         {products.map((item) => (
           <div key={item.slug} className="min-w-0 snap-start">
-            <ProductCard product={item} />
+            <ProductCard product={item} portrait />
           </div>
         ))}
       </div>

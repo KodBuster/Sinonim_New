@@ -55,6 +55,7 @@ export type ProductDetails = Product & {
   color: string;
   clarity: string;
   cut: string;
+  stoneSize?: string;
   metal: string;
   sizeOptions: ProductSizeOption[];
   stoneVariants: StoneVariant[];

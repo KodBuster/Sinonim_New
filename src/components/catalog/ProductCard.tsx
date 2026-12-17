@@ -8,6 +8,7 @@ import { getProductDisplayImage, secondGalleryPhoto } from "@/lib/product-displa
 
 type ProductCardProps = {
   product: Product;
+  portrait?: boolean;
   revealImageOnScroll?: boolean;
   revealDelayMs?: number;
   badgeLabel?: string;
@@ -15,13 +16,14 @@ type ProductCardProps = {
 
 export function ProductCard({
   product,
+  portrait = false,
   revealImageOnScroll = false,
   revealDelayMs = 0,
   badgeLabel,
 }: ProductCardProps) {
   const displayBadge = badgeLabel ?? product.badge;
   const imageBlock = (
-    <div className="aspect-square relative overflow-hidden bg-brand-surface">
+    <div className={`relative overflow-hidden bg-brand-surface ${portrait ? "aspect-[4/5]" : "aspect-square"}`}>
       <Link href={`/products/${product.slug}`} className="absolute inset-0">
         <ProductImage
           src={getProductDisplayImage(product.artNo, product.slug, product.image)}
