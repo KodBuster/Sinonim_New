@@ -997,6 +997,14 @@ body { display: block !important; }
   background: linear-gradient(90deg, #24190899, transparent 62%);
 }
 @media (min-width: 681px) {
+  .synonym-redesign-root .hero {
+    min-height: calc(var(--site-header-height, 103px) + 450px);
+  }
+  .synonym-redesign-root .hero-copy {
+    padding-top: calc(var(--site-header-height, 103px) + 28px);
+    padding-bottom: 48px;
+    justify-content: safe center;
+  }
   .synonym-redesign-root .hero-slide .hero-photo img {
     object-position: right center;
   }

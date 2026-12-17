@@ -174,7 +174,7 @@ export const PRODUCTS: RedesignProduct[] = [
   },
 ];
 
-export const FEATURED_ORDER = ["191-013025", "191-019039", "192-006020", "192-041090", "195-037100", "195-020025", "JYG40646L"] as const;
+export const FEATURED_ORDER = ["191-013025", "191-019039", "192-006020", "192-041090", "195-037100", "195-020025"] as const;
 export const BESTSELLER_ORDER = ["191-041045", "e01", "n01", "191-006010", "b01", "191-049100"] as const;
 
 export const HERO_SLIDES = [
