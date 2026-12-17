@@ -74,7 +74,7 @@ export function AboutPage() {
                 способ удивить толпу, это ваш личный диалог с собой.
               </p>
               <p className="font-heading text-xl md:text-2xl text-brand-olive-dark">
-                Синоним-Синоним твоей индивидуальности.
+                Украшения Синоним – Синоним твоей индивидуальности
               </p>
             </div>
 
@@ -125,6 +125,20 @@ export function AboutPage() {
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+            <div className="flex flex-col items-start gap-4 rounded-xl bg-[#343b2e] p-6 text-white lg:col-span-2 lg:flex-row lg:items-center lg:gap-7 lg:p-8">
+              <svg aria-hidden="true" viewBox="0 0 96 88" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" className="w-14 shrink-0 text-[#e9c69e] lg:w-20">
+                <path d="M7 34 25 13h43l18 21-39.5 46Z M7 34h79M25 13l5 21 16.5 46L63 34l5-21M30 34l16.5-21L63 34" />
+                <path d="M80 2q0 10 10 10-10 0-10 10 0-10-10-10 10 0 10-10Z" fill="currentColor" />
+              </svg>
+              <div>
+                <h3 className="mb-3 font-heading text-3xl leading-tight text-balance lg:text-4xl">
+                  Камень тот же – название другое
+                </h3>
+                <p className="text-sm leading-relaxed text-white/90 md:text-base">
+                  Лабораторно выращенные бриллианты – именно так назывались камни в наших украшениях до вступления в силу Постановления Правительства РФ №657 от 30.05.2026г.
+                </p>
+              </div>
+            </div>
             {PILLARS.map((item) => (
               <div
                 key={item.title}
