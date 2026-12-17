@@ -1065,6 +1065,7 @@ body { display: block !important; }
 
 .synonym-redesign-root .promos .promo:first-child img { object-position: center 95%; }
 .synonym-redesign-root .promos .promo:nth-child(2) img { object-position: center 70%; }
+.synonym-redesign-root .promos .promo:nth-child(3) img { object-position: center 25%; }
 @media (max-width: 680px) {
   .synonym-redesign-root .hero-slide[data-slide="2"] .hero-copy p {
     max-width: 65%;

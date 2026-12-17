@@ -37,7 +37,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <link rel="stylesheet" href="/redesign/site.css?v=winter-hero-5" precedence="home" />
+      <link rel="stylesheet" href="/redesign/site.css?v=winter-gifts-1" precedence="home" />
       <JsonLd data={buildHomeJsonLd()} />
       <RedesignHome socialProducts={homeSocialProducts} productImages={productImages} />
       <Footer />
