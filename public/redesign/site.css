@@ -704,37 +704,23 @@ body { display: block !important; }
   border-radius: 0;
   background: #fff;
 }
-/* Карусели: кружки с настоящей стрелкой «линия + наконечник» */
-.synonym-redesign-root .nav-line-icon {
-  width: 28px;
-  height: 12px;
-  display: block;
-}
 .synonym-redesign-root .featured-arrows button,
 .synonym-redesign-root .scroll-actions button {
   width: 40px;
   height: 40px;
-  border-radius: 50% !important;
-  border: 1px solid #d8d6cf;
-  background: #fff;
-  color: var(--olive);
+  border: 0;
+  background: transparent;
+  color: #202020;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  font-size: 0;
-  line-height: 1;
   cursor: pointer;
-}
-.synonym-redesign-root .featured-arrows button .nav-line-icon,
-.synonym-redesign-root .scroll-actions button .nav-line-icon {
-  width: 22px;
-  height: 10px;
 }
 .synonym-redesign-root .featured-arrows button:hover:not(:disabled),
 .synonym-redesign-root .scroll-actions button:hover:not(:disabled) {
-  background: #f4f1ea;
-  border-color: var(--olive);
+  background: transparent;
+  color: var(--terracotta, #d47750);
 }
 .synonym-redesign-root .scroll-actions {
   display: flex;

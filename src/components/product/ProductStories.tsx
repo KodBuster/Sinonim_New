@@ -1,5 +1,6 @@
 "use client";
 
+import { CarouselChevron } from "@/components/CarouselChevron";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import styles from "./ProductStories.module.css";
@@ -128,14 +129,14 @@ export function ProductStories() {
         </div>
         <div className={styles.controls}>
           <button type="button" aria-label="Предыдущий слайд" onClick={() => step(-1)}>
-            <svg width="28" height="18" viewBox="0 0 28 18" fill="none" stroke="currentColor" aria-hidden="true"><path d="M27 9H2m7-7L2 9l7 7" /></svg>
+            <CarouselChevron dir="prev" />
           </button>
           {stories.map(({ title }, i) => (
             <button key={title} type="button" aria-label={title} aria-current={i === index ? "true" : undefined}
               className={styles.dot} onClick={() => setIndex(i)} />
           ))}
           <button type="button" aria-label="Следующий слайд" onClick={() => step(1)}>
-            <svg width="28" height="18" viewBox="0 0 28 18" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 9h25m-7-7 7 7-7 7" /></svg>
+            <CarouselChevron dir="next" />
           </button>
           <button type="button" className="ml-auto" onClick={() => setPaused(value => !value)}
             aria-label={paused ? "Включить автопрокрутку" : "Остановить автопрокрутку"}>

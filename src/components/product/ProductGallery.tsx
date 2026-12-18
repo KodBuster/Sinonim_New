@@ -567,16 +567,10 @@ function getTouchDistance(
 }
 
 function MobileImageZoom({ src, alt, onClose }: MobileImageZoomProps) {
-  const [scale, setScale] = useState(1.5);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
   const viewportRef = useRef<HTMLDivElement>(null);
-  const pinchStart = useRef<{ distance: number; scale: number } | null>(null);
-  const panStart = useRef<{
-    x: number;
-    y: number;
-    posX: number;
-    posY: number;
-  } | null>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [ratio, setRatio] = useState(1);
+  const suppressTap = useRef(false);
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -593,65 +587,67 @@ function MobileImageZoom({ src, alt, onClose }: MobileImageZoomProps) {
     };
   }, [onClose]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const viewport = viewportRef.current;
-    if (!viewport) return;
+    const frame = frameRef.current;
+    if (!viewport || !frame) return;
 
-    const handleTouchMove = (event: TouchEvent) => {
-      if (event.touches.length === 2 && pinchStart.current) {
-        event.preventDefault();
-        const distance = getTouchDistance(event.touches[0], event.touches[1]);
-        const nextScale = Math.min(
-          4,
-          Math.max(1, pinchStart.current.scale * (distance / pinchStart.current.distance)),
-        );
-        setScale(nextScale);
-        return;
+    let scale = 1.5;
+    let x = 0;
+    let y = 0;
+    const render = () => {
+      // The frame covers the viewport at 1x. Reserve 1px for rounded offset dimensions.
+      const maxX = Math.max(0, ((frame.offsetWidth - 1) * scale - viewport.clientWidth) / 2);
+      const maxY = Math.max(0, ((frame.offsetHeight - 1) * scale - viewport.clientHeight) / 2);
+      x = Math.max(-maxX, Math.min(maxX, x));
+      y = Math.max(-maxY, Math.min(maxY, y));
+      frame.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+    };
+    const gesture = (touches: TouchList) => {
+      const [a, b] = [touches[0], touches[1] ?? touches[0]];
+      return {
+        x: (a.clientX + b.clientX - viewport.clientWidth) / 2,
+        y: (a.clientY + b.clientY - viewport.clientHeight) / 2,
+        distance: getTouchDistance(a, b),
+      };
+    };
+    let last: ReturnType<typeof gesture> | null = null;
+    let origin: ReturnType<typeof gesture> | null = null;
+    const reset = (event: TouchEvent) => {
+      if (event.type === "touchstart") {
+        suppressTap.current = event.touches.length !== 1;
+        origin = suppressTap.current ? null : gesture(event.touches);
       }
-
-      if (event.touches.length === 1 && panStart.current) {
-        event.preventDefault();
-        const touch = event.touches[0];
-        setPosition({
-          x: panStart.current.posX + (touch.clientX - panStart.current.x),
-          y: panStart.current.posY + (touch.clientY - panStart.current.y),
-        });
+      if (event.type === "touchcancel") suppressTap.current = true;
+      last = event.touches.length ? gesture(event.touches) : null;
+    };
+    const move = (event: TouchEvent) => {
+      if (!last || !event.touches.length) return;
+      const next = gesture(event.touches);
+      if (origin && Math.hypot(next.x - origin.x, next.y - origin.y) > 8) {
+        suppressTap.current = true;
       }
+      const zoom = last.distance ? next.distance / last.distance : 1;
+      const newScale = Math.max(1, Math.min(4, scale * zoom));
+      x = next.x + (x - last.x) * newScale / scale;
+      y = next.y + (y - last.y) * newScale / scale;
+      scale = newScale;
+      last = next;
+      render();
     };
 
-    viewport.addEventListener("touchmove", handleTouchMove, { passive: false });
-
+    render();
+    const observer = new ResizeObserver(render);
+    observer.observe(viewport);
+    const events = ["touchstart", "touchend", "touchcancel"] as const;
+    for (const type of events) viewport.addEventListener(type, reset);
+    viewport.addEventListener("touchmove", move);
     return () => {
-      viewport.removeEventListener("touchmove", handleTouchMove);
+      observer.disconnect();
+      for (const type of events) viewport.removeEventListener(type, reset);
+      viewport.removeEventListener("touchmove", move);
     };
-  }, []);
-
-  const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
-    if (event.touches.length === 2) {
-      pinchStart.current = {
-        distance: getTouchDistance(event.touches[0], event.touches[1]),
-        scale,
-      };
-      panStart.current = null;
-      return;
-    }
-
-    if (event.touches.length === 1) {
-      const touch = event.touches[0];
-      panStart.current = {
-        x: touch.clientX,
-        y: touch.clientY,
-        posX: position.x,
-        posY: position.y,
-      };
-      pinchStart.current = null;
-    }
-  };
-
-  const handleTouchEnd = () => {
-    pinchStart.current = null;
-    panStart.current = null;
-  };
+  }, [ratio]);
 
   // Выше шапки (z-100) и FAB, иначе крестик оказывается под корзиной
   return createPortal(
@@ -674,69 +670,34 @@ function MobileImageZoom({ src, alt, onClose }: MobileImageZoomProps) {
 
       <div
         ref={viewportRef}
-        className="flex h-full w-full items-center justify-center overflow-hidden px-4 pt-[calc(3.5rem+env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom))] touch-none"
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
+        onClick={() => {
+          if (!suppressTap.current) onClose();
+        }}
+        className="flex h-full w-full cursor-zoom-out touch-none items-center justify-center overflow-hidden [container-type:size]"
       >
         <div
-          className="relative aspect-square has-[[data-square-photo]]:aspect-[4/5] w-full max-w-md will-change-transform"
+          ref={frameRef}
+          className="relative shrink-0 will-change-transform"
           style={{
-            transform: `translate(${position.x}px, ${position.y}px) scale(${scale})`,
+            width: `max(100%, calc(100cqh * ${ratio}))`,
+            height: `max(100%, calc(100cqw / ${ratio}))`,
           }}
         >
           <ProductImage
             src={src}
             alt={alt}
-            onLoad={(event) => fitSquarePhoto(event.currentTarget)}
+            onLoad={({ currentTarget }) => {
+              if (currentTarget.naturalHeight) setRatio(currentTarget.naturalWidth / currentTarget.naturalHeight);
+            }}
             fill
-            className="object-contain"
-            sizes="100vw"
+            className="object-cover"
+            sizes="150vmax"
             priority
           />
         </div>
       </div>
     </div>,
     document.body,
-  );
-}
-
-type MobileGalleryProgressProps = {
-  count: number;
-  activeIndex: number;
-};
-
-function MobileGalleryProgress({ count, activeIndex }: MobileGalleryProgressProps) {
-  return (
-    <div className="mb-3 px-1">
-      <div className="mb-2 flex items-center justify-center gap-2 text-[11px] tracking-wide text-brand-muted">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden className="text-brand-terracotta/50">
-          <path d="M14 7l-5 5 5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        <span>Листайте влево или вправо</span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden className="text-brand-terracotta/50">
-          <path d="M10 7l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </div>
-
-      <div
-        className="flex items-center gap-2"
-        role="tablist"
-        aria-label="Слайды галереи"
-      >
-        {Array.from({ length: count }, (_, index) => (
-          <div
-            key={`mobile-progress-${index}`}
-            role="tab"
-            aria-selected={activeIndex === index}
-            className={`h-1 flex-1 rounded-full transition-colors ${
-              activeIndex === index
-                ? "bg-brand-terracotta"
-                : "border border-dashed border-brand-olive/35 bg-brand-surface"
-            }`}
-          />
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -753,23 +714,42 @@ function MobileProductGallery({
   activeIndex,
   onActiveIndexChange,
 }: MobileProductGalleryProps) {
-  const [zoomOpen, setZoomOpen] = useState(false);
+  const [viewer, setViewer] = useState<"closed" | "photos" | "zoom">("closed");
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const selectedRef = useRef<HTMLButtonElement>(null);
+  const photoCount = slides.filter(slide => slide.type === "image").length;
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const didSwipe = useRef(false);
   const activeSlide = slides[activeIndex] ?? slides[0];
   const isVideoSlide = activeSlide?.type === "video";
 
-  useEffect(() => {
-    setZoomOpen(false);
-  }, [activeIndex]);
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (viewer !== "photos" || !dialog) return;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      document.body.style.overflow = overflow;
+    };
+  }, [viewer]);
+
+  useLayoutEffect(() => {
+    if (viewer === "photos") {
+      selectedRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }, [viewer, activeIndex]);
 
   if (!activeSlide) return null;
 
   const goToSlide = (index: number) => {
-    onActiveIndexChange((index + slides.length) % slides.length);
+    const count = viewer === "photos" ? photoCount : slides.length;
+    onActiveIndexChange((index + count) % count);
   };
 
-  const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+  const handleTouchStart = (event: React.TouchEvent<HTMLElement>) => {
+    didSwipe.current = false;
     const touch = event.touches[0];
     if (!touch) return;
 
@@ -779,7 +759,7 @@ function MobileProductGallery({
     };
   };
 
-  const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+  const handleTouchEnd = (event: React.TouchEvent<HTMLElement>) => {
     if (!touchStart.current || slides.length <= 1) return;
 
     const touch = event.changedTouches[0];
@@ -790,7 +770,7 @@ function MobileProductGallery({
 
     touchStart.current = null;
 
-    if (Math.abs(deltaX) < 50 || Math.abs(deltaX) < Math.abs(deltaY)) return;
+    if (Math.abs(deltaX) < 32 || Math.abs(deltaX) < Math.abs(deltaY)) return;
 
     didSwipe.current = true;
 
@@ -804,10 +784,6 @@ function MobileProductGallery({
 
   return (
     <div className="md:hidden">
-      {slides.length > 1 && (
-        <MobileGalleryProgress count={slides.length} activeIndex={activeIndex} />
-      )}
-
       <div
         className="relative mx-auto aspect-square w-[calc(100%-0.5rem)] [--frame-height:calc(100dvh_-_var(--site-header-height,4rem)_-_5rem)] max-h-[var(--frame-height)] has-[[data-square-photo]]:aspect-[4/5] has-[[data-square-photo]]:max-w-[calc(var(--frame-height)*0.8)] overflow-hidden rounded-xl bg-white touch-pan-y"
         onTouchStart={handleTouchStart}
@@ -829,10 +805,10 @@ function MobileProductGallery({
                 didSwipe.current = false;
                 return;
               }
-              setZoomOpen(true);
+              setViewer("photos");
             }}
             className="relative block h-full w-full"
-            aria-label="Увеличить изображение"
+            aria-label="Открыть фотогалерею"
           >
             <GalleryMainMedia
               slide={activeSlide}
@@ -842,6 +818,25 @@ function MobileProductGallery({
               priority
             />
           </button>
+        )}
+
+        {slides.length > 1 && (
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-3.5 z-10 flex justify-center gap-1.5"
+            role="status"
+            aria-atomic="true"
+          >
+            <span className="sr-only">Слайд {activeIndex + 1} из {slides.length}</span>
+            {slides.map((_, index) => (
+              <span
+                key={index}
+                aria-hidden="true"
+                className={`size-1.5 rounded-full transition-colors ${
+                  index === activeIndex ? "bg-black" : "bg-[#dedede]"
+                }`}
+              />
+            ))}
+          </div>
         )}
 
         {!isVideoSlide && (
@@ -854,11 +849,74 @@ function MobileProductGallery({
         )}
       </div>
 
-      {zoomOpen && activeSlide.type === "image" && (
+      {viewer === "photos" && (
+        <dialog
+          ref={dialogRef}
+          aria-label="Фотогалерея товара"
+          onCancel={() => setViewer("closed")}
+          className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-white p-0 open:flex open:flex-col"
+        >
+          <button
+            type="button"
+            aria-label="Закрыть фотогалерею"
+            className="mt-[max(12px,env(safe-area-inset-top))] mr-3 mb-2 grid size-10 shrink-0 place-items-center self-end rounded-full border border-neutral-200 text-neutral-500"
+            onClick={() => setViewer("closed")}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" aria-hidden="true">
+              <path d="M2 2l12 12M14 2 2 14" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="relative min-h-0 w-full flex-1 touch-none"
+            aria-label="Увеличить изображение"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            onClick={() => {
+              if (!didSwipe.current) setViewer("zoom");
+            }}
+          >
+            <ProductImage src={activeSlide.src} alt={name} fill sizes="100vw" className="object-contain" priority />
+          </button>
+          <div className="flex shrink-0 gap-1 overflow-x-auto px-2 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+            {slides.map((slide, index) => slide.type === "image" && (
+              <button
+                key={slide.src}
+                ref={index === activeIndex ? selectedRef : null}
+                type="button"
+                aria-label={`Фото ${index + 1}`}
+                aria-pressed={index === activeIndex}
+                className="relative grid h-[60px] w-12 shrink-0 place-items-center overflow-hidden"
+                onTouchStart={handleTouchStart}
+                onTouchEnd={(event) => {
+                  const start = touchStart.current;
+                  touchStart.current = null;
+                  const end = event.changedTouches[0];
+                  if (start && end && Math.hypot(end.clientX - start.x, end.clientY - start.y) < 8) {
+                    goToSlide(index);
+                  }
+                }}
+                onClick={() => goToSlide(index)}
+              >
+                <ProductImage src={slide.src} alt="" fill sizes="48px" className="object-cover" style={slide.thumbnailStyle} />
+                {index === activeIndex && (
+                  <span className="relative grid size-6 place-items-center rounded-full border border-white bg-black text-white">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+                      <path d="m2 8 4 4 8-8" />
+                    </svg>
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        </dialog>
+      )}
+
+      {viewer === "zoom" && activeSlide.type === "image" && (
         <MobileImageZoom
           src={activeSlide.src}
           alt={name}
-          onClose={() => setZoomOpen(false)}
+          onClose={() => setViewer("photos")}
         />
       )}
     </div>

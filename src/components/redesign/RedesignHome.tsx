@@ -1,5 +1,6 @@
 "use client";
 
+import { CarouselChevron } from "@/components/CarouselChevron";
 import Link from "next/link";
 import Image from "next/image";
 import { ProductImage } from "@/components/catalog/ProductImage";
@@ -67,30 +68,6 @@ function SectionHead({
 }
 
 /** Тонкая стрелка «линия + наконечник» — как раньше, не скобки ‹ › */
-function LineArrow({ dir }: { dir: "prev" | "next" }) {
-  return (
-    <svg className="nav-line-icon" viewBox="0 0 28 12" fill="none" aria-hidden="true">
-      {dir === "prev" ? (
-        <path
-          d="M8 1 2 6l6 5M2 6h24"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      ) : (
-        <path
-          d="m20 1 6 5-6 5M2 6h24"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      )}
-    </svg>
-  );
-}
-
 const SOCIAL_VIDEOS: { src: string; article?: string }[] = [
   { src: "/images/new2_live.mp4", article: "195-020025-14" },
   { src: "/images/braslet_video_7.mp4", article: "194-032002-5" },
@@ -356,7 +333,7 @@ export function RedesignHome({ socialProducts, productImages }: {
                 startHero();
               }}
             >
-              <LineArrow dir="prev" />
+              <CarouselChevron dir="prev" />
             </button>
             <div className="hero-dots">
               {HERO_SLIDES.map((_, i) => (
@@ -382,10 +359,16 @@ export function RedesignHome({ socialProducts, productImages }: {
                 startHero();
               }}
             >
-              <LineArrow dir="next" />
+              <CarouselChevron dir="next" />
             </button>
           </div>
         </section>
+
+        <div className="grid h-9 grid-cols-[1fr_1fr_1.25fr] items-center gap-1 bg-[#dfe9d5] px-2 text-center font-body text-[10px]/3 font-semibold text-[#263522] sm:flex sm:justify-center sm:gap-8 sm:text-[13px] md:gap-14">
+          <span>Родированное серебро</span>
+          <span>Гарантия 2 года</span>
+          <span>Клеймо Пробирной Палаты</span>
+        </div>
 
         <section
           className="featured-products wrap"
@@ -404,14 +387,14 @@ export function RedesignHome({ socialProducts, productImages }: {
                   aria-label="Предыдущие товары"
                   onClick={() => stepFeatured(-1)}
                 >
-                  <LineArrow dir="prev" />
+                  <CarouselChevron dir="prev" />
                 </button>
                 <button
                   type="button"
                   aria-label="Следующие товары"
                   onClick={() => stepFeatured(1)}
                 >
-                  <LineArrow dir="next" />
+                  <CarouselChevron dir="next" />
                 </button>
               </div>
             </div>
@@ -460,7 +443,7 @@ export function RedesignHome({ socialProducts, productImages }: {
                     ?.scrollBy({ left: -440, behavior: "smooth" })
                 }
               >
-                <LineArrow dir="prev" />
+                <CarouselChevron dir="prev" />
               </button>
               <button
                 type="button"
@@ -471,7 +454,7 @@ export function RedesignHome({ socialProducts, productImages }: {
                     ?.scrollBy({ left: 440, behavior: "smooth" })
                 }
               >
-                <LineArrow dir="next" />
+                <CarouselChevron dir="next" />
               </button>
             </div>
           </div>

@@ -14,7 +14,18 @@ const PAGE_SIZE = 30;
 
 type MobilePanel = "category" | "price" | "size" | "complects" | null;
 
-function ProductResults({ products }: { products: Product[] }) {
+function ProductResults({ products, showRatings }: { products: Product[]; showRatings: boolean }) {
+  const [ratings, setRatings] = useState<Record<string, number>>({});
+  useEffect(() => {
+    if (!showRatings) return;
+    const controller = new AbortController();
+    fetch("/api/product-ratings", { signal: controller.signal })
+      .then(async response => {
+        if (response.ok) setRatings(await response.json());
+      })
+      .catch(() => { /* Keep the empty stars if reviews are unavailable. */ });
+    return () => controller.abort();
+  }, [showRatings]);
   const [limit, setLimit] = useState(PAGE_SIZE);
   useEffect(() => {
     try {
@@ -29,7 +40,10 @@ function ProductResults({ products }: { products: Product[] }) {
   const shown = Math.min(limit, products.length);
   return <>
     <div id="category-products" className={styles.grid}>
-      {products.slice(0, limit).map(product => <ProductCard key={product.id} product={product} />)}
+      {products.slice(0, limit).map(product => (
+        <ProductCard key={product.id} product={product}
+          rating={showRatings ? ratings[product.slug] ?? 0 : undefined} />
+      ))}
     </div>
     <div className={styles.pagination}>
       <p role="status">Показано {shown} из {products.length}</p>
@@ -405,7 +419,7 @@ export function CategoryCatalog({ title, description, products, filters, basePat
       <div className={styles.results} aria-busy={loading}>
         {loading ? <div className={styles.grid}>{Array.from({ length: 6 }, (_, i) => <div key={i} className={styles.skeleton} />)}</div>
           : error ? <div className={styles.empty}><h2>Каталог временно недоступен</h2><p>{error}</p><button type="button" onClick={onRetry}>Попробовать снова</button></div>
-          : products.length ? <ProductResults key={href({})} products={products} />
+          : products.length ? <ProductResults showRatings={basePath.startsWith("/shop/")} key={href({})} products={products} />
           : <div className={styles.empty}><h2>Ничего не найдено</h2><p>Попробуйте изменить фильтры.</p><Link href={basePath} scroll={false}>Сбросить фильтры</Link></div>}
       </div>
     </div>

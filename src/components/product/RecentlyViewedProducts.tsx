@@ -1,5 +1,6 @@
 "use client";
 
+import { CarouselChevron } from "@/components/CarouselChevron";
 import { useEffect, useRef, useState } from "react";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import type { Product } from "@/lib/products";
@@ -89,9 +90,9 @@ export function RecentlyViewedProducts({ product }: { product: Product }) {
               aria-controls="recently-viewed-products"
               disabled={direction === -1 ? !edges.previous : !edges.next}
               onClick={() => scroll(direction)}
-              className="grid size-9 place-items-center rounded-full border border-brand-sand text-brand-olive-dark enabled:hover:bg-brand-sand/30 disabled:opacity-35 md:size-11"
+              className="grid size-9 place-items-center text-[#202020] enabled:hover:text-brand-terracotta disabled:opacity-35 md:size-11"
             >
-              <span aria-hidden="true">{direction === -1 ? "←" : "→"}</span>
+              <CarouselChevron dir={direction === -1 ? "prev" : "next"} />
             </button>
           ))}
         </div>

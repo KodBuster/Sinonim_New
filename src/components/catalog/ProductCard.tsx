@@ -12,6 +12,7 @@ type ProductCardProps = {
   revealImageOnScroll?: boolean;
   revealDelayMs?: number;
   badgeLabel?: string;
+  rating?: number;
 };
 
 export function ProductCard({
@@ -20,6 +21,7 @@ export function ProductCard({
   revealImageOnScroll = false,
   revealDelayMs = 0,
   badgeLabel,
+  rating,
 }: ProductCardProps) {
   const displayBadge = badgeLabel ?? product.badge;
   const imageBlock = (
@@ -60,6 +62,21 @@ export function ProductCard({
         href={`/products/${product.slug}`}
         className="block p-4"
       >
+        {rating !== undefined && (
+          <span
+            role="img"
+            aria-label={rating ? `Рейтинг: ${rating.toLocaleString("ru-RU", { maximumFractionDigits: 1 })} из 5` : "Пока нет оценок"}
+            className="relative mb-2 flex w-fit text-[#aaa]"
+          >
+            {[0, 1, 2, 3, 4].map(index => (
+              <svg key={index} aria-hidden="true" className="size-3.5 md:size-4" viewBox="0 0 20 20">
+                <path fill="currentColor" d="M10 0l2.4 7H20l-6.1 4.5 2.3 7.3L10 14.4l-6.2 4.4 2.3-7.3L0 7h7.6Z" />
+                <path fill="#171717" style={{ clipPath: `inset(0 ${100 - Math.min(1, Math.max(0, rating - index)) * 100}% 0 0)` }}
+                  d="M10 0l2.4 7H20l-6.1 4.5 2.3 7.3L10 14.4l-6.2 4.4 2.3-7.3L0 7h7.6Z" />
+              </svg>
+            ))}
+          </span>
+        )}
         <h3 title={product.name} className="product-preview-title text-sm md:text-base text-brand-text group-hover:text-brand-terracotta transition-colors">
           {product.name}
         </h3>
