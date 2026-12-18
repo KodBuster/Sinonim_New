@@ -133,7 +133,7 @@ export function ProductAccordions({ product }: { product: ProductDetails }) {
     },
     {
       id: "delivery",
-      title: "Доставка и возврат",
+      title: "Доставка",
       content: (
         <div className="space-y-3">
           <p>

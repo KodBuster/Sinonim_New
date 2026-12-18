@@ -12,13 +12,14 @@ import {
 
 const FOOTER_LINKS = {
   info: [
-    { label: "О бренде", href: "/about" },
-    { label: "Сотрудничество", href: "/cooperation" },
-    { label: "Блог", href: "/blog" },
+    { label: "FAQ", href: "/faq" },
     { label: "Гид покупателя", href: "/guide" },
-    { label: "Шоурум", href: "/showroom" },
-    { label: "Доставка и оплата", href: "/shipping" },
     { label: "Гарантия", href: "/warranty" },
+    { label: "О бренде", href: "/about" },
+    { label: "Доставка и оплата", href: "/shipping" },
+    { label: "Шоурум", href: "/showroom" },
+    { label: "Блог", href: "/blog" },
+    { label: "Сотрудничество", href: "/cooperation" },
   ],
 };
 

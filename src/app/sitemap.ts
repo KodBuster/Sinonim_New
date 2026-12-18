@@ -22,6 +22,7 @@ const STATIC_PAGES: { path: string; changeFrequency: MetadataRoute.Sitemap[numbe
   { path: "/blog", changeFrequency: "weekly", priority: 0.65 },
   { path: "/showroom", changeFrequency: "monthly", priority: 0.7 },
   { path: "/how-size-ring", changeFrequency: "yearly", priority: 0.5 },
+  { path: "/faq", changeFrequency: "monthly", priority: 0.6 },
   { path: "/warranty", changeFrequency: "yearly", priority: 0.5 },
   { path: "/shipping", changeFrequency: "yearly", priority: 0.5 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
