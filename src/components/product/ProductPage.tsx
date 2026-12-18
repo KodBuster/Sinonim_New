@@ -13,6 +13,7 @@ import { ProductGallery } from "./ProductGallery";
 import { ProductInspiredSection } from "./ProductInspiredSection";
 import { ProductRecommendations } from "./ProductRecommendations";
 import { ProductReviews } from "./ProductReviews";
+import { ProductStories } from "./ProductStories";
 import { RecentlyViewedProducts } from "./RecentlyViewedProducts";
 import { PdpLayout } from "./PdpLayout";
 import { ProductSelectionProvider } from "./ProductSelectionContext";
@@ -161,6 +162,7 @@ export function ProductPage({
             <ProductCategories />
           </div>
           <RecentlyViewedProducts product={product} />
+          <ProductStories />
           <ProductReviews key={product.slug} slug={product.slug} />
         </ProductSelectionProvider>
       </Suspense>
