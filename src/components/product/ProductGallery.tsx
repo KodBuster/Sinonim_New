@@ -573,16 +573,12 @@ function MobileImageZoom({ src, alt, onClose }: MobileImageZoomProps) {
   const suppressTap = useRef(false);
 
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [onClose]);
@@ -723,16 +719,21 @@ function MobileProductGallery({
   const activeSlide = slides[activeIndex] ?? slides[0];
   const isVideoSlide = activeSlide?.type === "video";
 
+  const viewerOpen = viewer !== "closed";
+  useLayoutEffect(() => {
+    if (!viewerOpen) return;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = overflow;
+    };
+  }, [viewerOpen]);
+
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (viewer !== "photos" || !dialog) return;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     dialog.showModal();
-    return () => {
-      dialog.close();
-      document.body.style.overflow = overflow;
-    };
+    return () => dialog.close();
   }, [viewer]);
 
   useLayoutEffect(() => {
@@ -782,71 +783,100 @@ function MobileProductGallery({
     goToSlide(activeIndex - 1);
   };
 
+  const preview = (direction: -1 | 1) => {
+    if (slides.length < 2) return null;
+    const slide = slides[(activeIndex + direction + slides.length) % slides.length];
+    return (
+      <button
+        type="button"
+        aria-label={direction === -1 ? "Предыдущий слайд" : "Следующий слайд"}
+        onClick={() => {
+          if (!didSwipe.current) goToSlide(activeIndex + direction);
+        }}
+        className={`absolute inset-y-0 w-full overflow-hidden rounded-xl bg-white brightness-95 ${
+          direction === -1 ? "right-full mr-2.5" : "left-full ml-2.5"
+        }`}
+      >
+        {slide.type === "video" ? (
+          <video src={slide.src + "#t=0.1"} muted playsInline preload="metadata" className="pointer-events-none size-full object-cover" />
+        ) : (
+          <ProductImage src={slide.src} alt="" fill sizes="80vw" className="object-cover" />
+        )}
+      </button>
+    );
+  };
+
   return (
     <div className="md:hidden">
       <div
-        className="relative mx-auto aspect-square w-[calc(100%-0.5rem)] [--frame-height:calc(100dvh_-_var(--site-header-height,4rem)_-_5rem)] max-h-[var(--frame-height)] has-[[data-square-photo]]:aspect-[4/5] has-[[data-square-photo]]:max-w-[calc(var(--frame-height)*0.8)] overflow-hidden rounded-xl bg-white touch-pan-y"
+        className="relative left-1/2 w-screen -translate-x-1/2 touch-pan-y overflow-hidden"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        {isVideoSlide ? (
-          <GalleryMainMedia
-            slide={activeSlide}
-            name={name}
-            objectFit={galleryObjectFitForSrc(activeSlide.src, "video")}
-            imageSizes="(max-width: 768px) 92vw, 50vw"
-            priority
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={() => {
-              if (didSwipe.current) {
-                didSwipe.current = false;
-                return;
-              }
-              setViewer("photos");
-            }}
-            className="relative block h-full w-full"
-            aria-label="Открыть фотогалерею"
-          >
-            <GalleryMainMedia
-              slide={activeSlide}
-              name={name}
-              objectFit={galleryObjectFitForSrc(activeSlide.src)}
-              imageSizes="(max-width: 768px) 92vw, 50vw"
-              priority
-            />
-          </button>
-        )}
-
-        {slides.length > 1 && (
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-3.5 z-10 flex justify-center gap-1.5"
-            role="status"
-            aria-atomic="true"
-          >
-            <span className="sr-only">Слайд {activeIndex + 1} из {slides.length}</span>
-            {slides.map((_, index) => (
-              <span
-                key={index}
-                aria-hidden="true"
-                className={`size-1.5 rounded-full transition-colors ${
-                  index === activeIndex ? "bg-black" : "bg-[#dedede]"
-                }`}
+        <div className={`relative mx-auto aspect-[4/5] max-h-[calc(100dvh_-_var(--site-header-height,4rem)_-_5rem)] ${slides.length > 1 ? "w-4/5" : "w-[90%]"}`}>
+          {preview(-1)}
+          <div className="absolute inset-0 overflow-hidden rounded-xl bg-white">
+            {isVideoSlide ? (
+              <GalleryMainMedia
+                slide={activeSlide}
+                name={name}
+                objectFit={galleryObjectFitForSrc(activeSlide.src, "video")}
+                imageSizes="(max-width: 768px) 92vw, 50vw"
+                priority
               />
-            ))}
-          </div>
-        )}
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  if (didSwipe.current) {
+                    didSwipe.current = false;
+                    return;
+                  }
+                  setViewer("photos");
+                }}
+                className="relative block h-full w-full"
+                aria-label="Открыть фотогалерею"
+              >
+                <GalleryMainMedia
+                  slide={activeSlide}
+                  name={name}
+                  objectFit={galleryObjectFitForSrc(activeSlide.src)}
+                  imageSizes="(max-width: 768px) 92vw, 50vw"
+                  priority
+                />
+              </button>
+            )}
 
-        {!isVideoSlide && (
-          <div
-            className="pointer-events-none absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-brand-olive-dark shadow-sm"
-            aria-hidden
-          >
-            <ZoomInPlusIcon />
+            {slides.length > 1 && (
+              <div
+                className="pointer-events-none absolute inset-x-0 bottom-3.5 z-10 flex justify-center gap-1.5"
+                role="status"
+                aria-atomic="true"
+              >
+                <span className="sr-only">Слайд {activeIndex + 1} из {slides.length}</span>
+                {slides.map((_, index) => (
+                  <span
+                    key={index}
+                    aria-hidden="true"
+                    className={`size-1.5 rounded-full transition-colors ${
+                      index === activeIndex ? "bg-black" : "bg-[#dedede]"
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+
+            {!isVideoSlide && (
+              <div
+                className="pointer-events-none absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-brand-olive-dark shadow-sm"
+                aria-hidden
+              >
+                <ZoomInPlusIcon />
+              </div>
+            )}
           </div>
-        )}
+          {preview(1)}
+        </div>
       </div>
 
       {viewer === "photos" && (

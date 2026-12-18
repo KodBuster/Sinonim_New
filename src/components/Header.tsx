@@ -122,14 +122,14 @@ export function Header({ overlay = false }: HeaderProps) {
           </Link>
 
           <nav
-            className="hidden min-w-0 flex-1 items-center justify-start gap-x-3 overflow-x-auto lg:flex xl:gap-x-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className={`hidden min-w-0 flex-1 items-center justify-start gap-x-3 overflow-x-auto lg:flex xl:gap-x-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${overlay ? "text-brand-terracotta" : "text-brand-olive-dark"}`}
             aria-label="Главная навигация"
           >
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`shrink-0 whitespace-nowrap border-b-2 border-transparent py-2 font-body text-[12px] font-normal uppercase tracking-[0.02em] ${overlay ? "text-brand-terracotta" : "text-brand-olive-dark"} transition-colors hover:border-brand-terracotta hover:text-brand-olive-logo xl:text-[13px]`}
+                className={`shrink-0 whitespace-nowrap border-b-2 border-transparent py-2 font-body text-[12px] font-normal uppercase tracking-[0.02em] transition-colors hover:border-brand-terracotta hover:text-brand-olive-logo xl:text-[13px]`}
               >
                 {item.label}
               </Link>
