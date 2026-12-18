@@ -61,12 +61,35 @@ function WaterFilm() {
 
 export function ProductStories() {
   const [index, setIndex] = useState(0);
+  const gallery = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (!gallery.current) return;
+    let initial = true;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (initial) {
+        setPaused(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        initial = false;
+      }
+      setVisible(entry.intersectionRatio >= 0.25);
+    }, { threshold: 0.25 });
+    observer.observe(gallery.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!visible || paused) return;
+    const timer = window.setTimeout(() => setIndex(i => (i + 1) % stories.length), 8000);
+    return () => window.clearTimeout(timer);
+  }, [index, visible, paused]);
   const start = useRef<{ x: number; y: number } | null>(null);
   const step = (delta: number) => setIndex(i => (i + delta + stories.length) % stories.length);
   const story = stories[index];
 
   return (
-    <section className={styles.gallery} aria-label="Об украшениях Синоним" aria-roledescription="Карусель"
+    <section ref={gallery} className={styles.gallery} aria-label="Об украшениях Синоним" aria-roledescription="Карусель"
       onKeyDown={event => {
         if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
           event.preventDefault();
@@ -95,7 +118,7 @@ export function ProductStories() {
         )}
       </div>
       <div className={styles.panel}>
-        <div className={styles.copy} aria-live="polite" aria-atomic="true">
+        <div className={styles.copy} aria-live={paused ? "polite" : "off"} aria-atomic="true">
           {stories.map((item, i) => (
             <div key={item.title} aria-hidden={index !== i}>
               <h2>{item.title}</h2>
@@ -113,6 +136,12 @@ export function ProductStories() {
           ))}
           <button type="button" aria-label="Следующий слайд" onClick={() => step(1)}>
             <svg width="28" height="18" viewBox="0 0 28 18" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 9h25m-7-7 7 7-7 7" /></svg>
+          </button>
+          <button type="button" className="ml-auto" onClick={() => setPaused(value => !value)}
+            aria-label={paused ? "Включить автопрокрутку" : "Остановить автопрокрутку"}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path d={paused ? "M6 3v18l15-9z" : "M5 4h5v16H5zm9 0h5v16h-5z"} />
+            </svg>
           </button>
         </div>
       </div>

@@ -20,7 +20,7 @@
   object-fit: contain;
 }
 .media video { object-fit: cover; }
-.media .passport { object-fit: cover; object-position: 50% 28%; }
+.media .passport { background: #ece4d2; }
 .panel {
   display: grid;
   grid-template-rows: 1fr auto;
