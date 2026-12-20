@@ -79,7 +79,7 @@ export function Header({ overlay = false }: HeaderProps) {
     <>
       <header
         ref={headerRef}
-        className="group/header fixed inset-x-0 top-0 z-[100] border-b border-transparent bg-white/20 backdrop-blur-[8px] transition-[background-color,border-color,backdrop-filter] duration-200 hover:border-[var(--color-brand-sand,#e8e8e8)] hover:bg-white hover:backdrop-blur-none"
+        className={`group/header fixed inset-x-0 top-0 z-[100] border-b border-transparent bg-white/20 ${overlay ? "lg:bg-white/75" : ""} backdrop-blur-[8px] transition-[background-color,border-color,backdrop-filter] duration-200 hover:border-[var(--color-brand-sand,#e8e8e8)] hover:bg-white hover:backdrop-blur-none`}
       >
         <div className="grid h-9 grid-cols-[76px_minmax(0,1fr)_76px] items-center gap-1 bg-[#dfe9d5] px-2 font-body text-[#263522] sm:grid-cols-[1fr_auto_1fr] sm:gap-4 sm:px-5">
           <Link
@@ -122,14 +122,14 @@ export function Header({ overlay = false }: HeaderProps) {
           </Link>
 
           <nav
-            className={`hidden min-w-0 flex-1 items-center justify-start gap-x-3 overflow-x-auto lg:flex xl:gap-x-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${overlay ? "text-brand-terracotta" : "text-brand-olive-dark"}`}
+            className={`hidden min-w-0 flex-1 items-center justify-start gap-x-3 overflow-x-auto lg:flex xl:gap-x-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${overlay ? "text-[#35231e]" : "text-brand-olive-dark"}`}
             aria-label="Главная навигация"
           >
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`shrink-0 whitespace-nowrap border-b-2 border-transparent py-2 font-body text-[12px] font-normal uppercase tracking-[0.02em] transition-colors hover:border-brand-terracotta hover:text-brand-olive-logo xl:text-[13px]`}
+                className={`shrink-0 whitespace-nowrap border-b-2 border-transparent py-2 font-body text-[12px] ${overlay ? "font-semibold" : "font-normal"} uppercase tracking-[0.02em] transition-colors hover:border-brand-terracotta hover:text-brand-olive-logo xl:text-[13px]`}
               >
                 {item.label}
               </Link>
