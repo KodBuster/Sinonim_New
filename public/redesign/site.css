@@ -984,7 +984,7 @@ body { display: block !important; }
 }
 @media (min-width: 681px) {
   .synonym-redesign-root .hero {
-    min-height: calc(var(--site-header-height, 103px) + 450px);
+    min-height: max(calc(var(--site-header-height, 103px) + 450px), calc(29vw + 48px));
   }
   .synonym-redesign-root .hero-copy {
     padding-top: calc(var(--site-header-height, 103px) + 28px);
@@ -993,6 +993,16 @@ body { display: block !important; }
   }
   .synonym-redesign-root .hero-slide .hero-photo img {
     object-position: right center;
+  }
+  .synonym-redesign-root .hero-controls {
+    right: 50%;
+    transform: translateX(50%);
+    bottom: 12px;
+  }
+  /* Keep the eyes below the fixed header and the pendant above the bottom edge. */
+  .synonym-redesign-root .hero-slide[data-slide="0"] .hero-photo {
+    top: clamp(36px, 145px - 6vw, 80px);
+    height: auto;
   }
   .synonym-redesign-root .hero-slide[data-slide="2"] .hero-photo img {
     object-position: left center;
