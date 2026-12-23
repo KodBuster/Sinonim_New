@@ -1,5 +1,5 @@
-export const SITE_PHONE = "+7 (499)65-35-925";
-export const SITE_PHONE_TEL = "tel:+74996535925";
+export const SITE_PHONE = "+7 495 85 75 925";
+export const SITE_PHONE_TEL = `tel:${SITE_PHONE.replace(/\s/g, "")}`;
 export const SITE_EMAIL = "sales@synonym-jewelry.ru";
 export const SITE_EMAIL_MAILTO = `mailto:${SITE_EMAIL}`;
 

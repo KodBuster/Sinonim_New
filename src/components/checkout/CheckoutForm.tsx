@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCart } from "@/context/CartContext";
+import { SITE_PHONE_TEL } from "@/lib/contacts";
 import {
   trackBeginCheckout,
   trackOrderSubmit,
@@ -417,7 +418,7 @@ export function CheckoutForm() {
                     <p>{SHOWROOM.address}</p>
                     <p>{SHOWROOM.hours}</p>
                     <a
-                      href={`tel:${SHOWROOM.phone.replace(/\D/g, "")}`}
+                      href={SITE_PHONE_TEL}
                       className="inline-block text-brand-terracotta hover:text-brand-terracotta transition-colors"
                     >
                       {SHOWROOM.phone}
