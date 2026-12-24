@@ -165,33 +165,33 @@ export function Footer() {
             </FooterSection>
           </div>
 
-          <div className="order-3 md:order-none">
+          <div className="order-3 min-w-0 text-[18px] [overflow-wrap:anywhere] md:order-none md:text-[20px] [&_h2]:text-[22px] [&_summary]:text-[20px]">
             <FooterSection title="О нас">
-              <p className="font-search mb-2 text-[15px] font-normal text-brand-text md:font-medium md:text-[#202020]">
+              <p className="font-search mb-2 font-normal text-brand-text md:font-medium md:text-[#202020]">
                 Шоурум в Москве
               </p>
-              <p className="font-search mb-3 text-[15px] font-normal leading-relaxed text-brand-muted md:font-medium md:text-[#404040]">
+              <p className="font-search mb-3 font-normal leading-relaxed text-brand-muted md:font-medium md:text-[#404040]">
                 {SHOWROOM.address}
               </p>
               <MetrikaPhoneLink
                 href={SITE_PHONE_TEL}
-                className="font-search mb-2 block text-[15px] font-normal text-brand-terracotta transition-colors hover:text-brand-terracotta-logo md:font-medium"
+                className="font-search mb-2 block font-normal text-brand-terracotta transition-colors hover:text-brand-terracotta-logo md:font-medium"
               >
                 {SITE_PHONE}
               </MetrikaPhoneLink>
               <a
                 href={SITE_EMAIL_MAILTO}
-                className="font-search mb-4 block text-[15px] font-normal text-brand-terracotta transition-colors hover:text-brand-terracotta-logo md:font-medium"
+                className="font-search mb-4 block font-normal text-brand-terracotta transition-colors hover:text-brand-terracotta-logo md:font-medium"
               >
                 {SITE_EMAIL}
               </a>
-              <p className="font-search mb-3 text-[15px] font-normal text-brand-muted md:font-medium md:text-[#404040]">
+              <p className="font-search mb-3 font-normal text-brand-muted md:font-medium md:text-[#404040]">
                 {SHOWROOM.hours}
               </p>
-              <p className="font-search text-[15px] font-normal leading-relaxed text-brand-muted md:font-medium md:text-[#404040]">
+              <p className="font-search font-normal leading-relaxed text-brand-muted md:font-medium md:text-[#404040]">
                 ООО «СИНОНИМ»
               </p>
-              <p className="font-search mt-0 text-[15px] font-normal leading-relaxed text-brand-muted md:font-medium md:text-[#404040]">
+              <p className="font-search mt-0 font-normal leading-relaxed text-brand-muted md:font-medium md:text-[#404040]">
                 ИНН 7735173098
                 <br />
                 ОГРН 1187746428484
