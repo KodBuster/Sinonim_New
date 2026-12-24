@@ -128,7 +128,7 @@ function buildOrderPayload(
     ShippingName: isPickup ? "Самовывоз из шоурума" : "Доставка курьером",
     ShippingCost: input.deliveryFee,
     CheckOrderItemExist: true,
-    CheckOrderItemAvailable: true,
+    CheckOrderItemAvailable: false,
     OrderItems: orderItems,
   };
 }

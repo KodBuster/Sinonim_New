@@ -23,7 +23,6 @@ import {
   getAdvantShopDetailsStockInfo,
   getAvailableSizePickerSizes,
   getConfirmedSizeOptions,
-  isAdvantShopProductInStock,
   type AdvantShopStockInfo,
 } from "./stock";
 import type {
@@ -368,13 +367,12 @@ const getCachedCatalogPropertyExtras = unstable_cache(
 
 async function fetchProductStockInfo(
   productId: number,
-  category: CategorySlug,
 ): Promise<AdvantShopStockInfo | undefined> {
   try {
     const details = await advantshopClientFetch<AdvantShopProductDetails>(
       `/api/products/${productId}`,
     );
-    const stock = getAdvantShopDetailsStockInfo(details, category);
+    const stock = getAdvantShopDetailsStockInfo(details);
     const listPrice = pickOfferPrice(details.offers);
     const manufacturer = resolveAdvantShopManufacturer(details);
     return {
@@ -395,46 +393,26 @@ async function fetchProductStockInfo(
 
 async function loadStockInfoMap(
   items: AdvantShopCatalogProduct[],
-  category: CategorySlug,
 ): Promise<Map<number, AdvantShopStockInfo>> {
   const map = new Map<number, AdvantShopStockInfo>();
   const ids = [...new Set(items.map((item) => item.productId))];
 
   await mapPool(ids, 8, async (productId) => {
-    const stock = await fetchProductStockInfo(productId, category);
+    const stock = await fetchProductStockInfo(productId);
     if (stock) map.set(productId, stock);
   });
 
   return map;
 }
 
-function resolveListStockInfo(
-  item: AdvantShopCatalogProduct,
-  stockMap: Map<number, AdvantShopStockInfo>,
-): AdvantShopStockInfo {
-  const fromDetails = stockMap.get(item.productId);
-  if (fromDetails) return fromDetails;
-
-  return {
-    stockAmount: undefined,
-    inStock: isAdvantShopProductInStock(item),
-  };
-}
-
 async function mapCatalogItems(
   items: NonNullable<AdvantShopCatalogResponse["products"]>,
   category: CategorySlug,
   extras: CatalogPropertyExtras,
-  includeOutOfStock = true,
 ): Promise<Product[]> {
-  const stockMap = await loadStockInfoMap(items, category);
+  const stockMap = await loadStockInfoMap(items);
 
-  // Товары с остатком ≤ 0 тоже показываем — на карточке кнопка «Скоро будет».
-  const visible = includeOutOfStock
-    ? items
-    : items.filter((item) => resolveListStockInfo(item, stockMap).inStock);
-
-  return visible.map((item) => {
+  return items.map((item) => {
     const product = mapCatalogProduct(
       item,
       category,
@@ -451,7 +429,7 @@ async function mapCatalogItems(
       // Preserve the insert mass when replacing an SEO title with a display name.
       diamondWeightLabel: extractInsertMassFromName(product.name)?.replace(/\s*г$/i, ""),
     };
-  });
+  }).filter((product) => Boolean(product.image));
 }
 
 export async function fetchAdvantShopCategories() {
@@ -463,13 +441,10 @@ export async function fetchAdvantShopCategories() {
 export async function fetchAdvantShopProducts(options?: {
   category?: CategorySlug;
   sort?: string;
-  /** Если false — скрывать товары с нулевым остатком. По умолчанию показываем все. */
-  includeOutOfStock?: boolean;
 }): Promise<Product[]> {
   const categoryMap = getCategoryUrlMap();
   const sort = SORT_MAP[options?.sort ?? "default"] ?? "NoSorting";
   const extras = await getCachedCatalogPropertyExtras();
-  const includeOutOfStock = options?.includeOutOfStock !== false;
 
   if (options?.category) {
     const categoryUrl = categoryMap[options.category];
@@ -480,7 +455,7 @@ export async function fetchAdvantShopProducts(options?: {
         url: categoryUrl,
         sorting: sort,
       });
-      return mapCatalogItems(items, options.category, extras, includeOutOfStock);
+      return mapCatalogItems(items, options.category, extras);
     } catch (error) {
       if (isMissingCategoryError(error)) {
         console.warn(
@@ -502,7 +477,7 @@ export async function fetchAdvantShopProducts(options?: {
 
       try {
         const items = await fetchAllCatalogProducts({ url, sorting: sort });
-        return mapCatalogItems(items, slug, extras, includeOutOfStock);
+        return mapCatalogItems(items, slug, extras);
       } catch (error) {
         if (isMissingCategoryError(error)) {
           console.warn(
@@ -569,11 +544,7 @@ export async function loadAdvantShopProductDetails(
   };
   const hasSizeDiamondWeights = Object.keys(sizeDiamondWeights).length > 0;
   const hasSizeLengthMm = Object.keys(sizeLengthMm).length > 0;
-  const defaultSize =
-    product.sizeOptions.find((option) => {
-      const amount = product.sizeStockAmounts?.[option.value];
-      return amount === undefined || amount > 0;
-    }) ?? product.sizeOptions[0];
+  const defaultSize = product.sizeOptions[0];
   const diamondWeightLabel =
     (defaultSize && hasSizeDiamondWeights
       ? sizeDiamondWeights[defaultSize.value]
@@ -608,8 +579,8 @@ export async function loadAdvantShopProductDetails(
       product.description,
     ) ?? product.description,
     slug: summary.slug,
-    image: getProductDisplayImage(product.artNo ?? summary.artNo, summary.slug, product.image),
-    images: getProductDisplayImages(product.artNo ?? summary.artNo, summary.slug, product.images),
+    image: getProductDisplayImage(product.artNo ?? summary.artNo, summary.slug, product.image || summary.image),
+    images: getProductDisplayImages(product.artNo ?? summary.artNo, summary.slug, product.images.length ? product.images : [summary.image]),
     urlPath: summary.urlPath,
     // Каталог AdvantShop отдаёт price=0, если у модификации не стоит «Главная».
     // Не затираем цену из offers нулём из summary.
@@ -621,8 +592,6 @@ export async function loadAdvantShopProductDetails(
     stoneWeight:
       parseDiamondWeightNumber(diamondWeightLabel) ?? product.stoneWeight,
     setArtNos: setArtNos?.length ? setArtNos : undefined,
-    stockAmount: product.stockAmount ?? summary.stockAmount,
-    inStock: product.inStock !== false && summary.inStock !== false,
   };
 }
 

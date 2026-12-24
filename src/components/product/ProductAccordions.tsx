@@ -105,7 +105,7 @@ export function ProductAccordions({ product }: { product: ProductDetails }) {
           </div>
           <div className="flex justify-between gap-4">
             <dt>Размер камня</dt>
-            <dd className="text-right text-brand-olive-dark">{product.stoneSize || "—"}</dd>
+            <dd className="text-right text-brand-olive-dark">{product.stoneSize?.trim().replace(/(\d)$/, "$1 мм") || "—"}</dd>
           </div>
           <div className="flex justify-between gap-4">
             <dt>{INSERT_WEIGHT_LABEL}</dt>

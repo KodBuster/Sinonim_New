@@ -19,11 +19,8 @@ import { buildSeoProductSlug } from "@/lib/product-slug";
 import { normalizeProductDescription } from "@/lib/product-description";
 import { resolveProductImageUrl, resolveProductImages } from "./images";
 import {
-  getAdvantShopDetailsStockInfo,
-  getAdvantShopStockAmount,
   getAvailableSizePickerSizes,
   getConfirmedSizeOptions,
-  parseAdvantShopAmount,
   type AdvantShopStockInfo,
 } from "./stock";
 import type {
@@ -72,7 +69,9 @@ export function extractProductSizes(
     .filter((size) => !Number.isNaN(size));
 }
 
-const DEFAULT_IMAGE = "/images/product-ring.webp";
+function isProductPhoto(src?: string | null): src is string {
+  return Boolean(src?.trim() && !/(?:no[-_ ]?(?:photo|image|picture)|placeholder|product-ring\.webp)(?:[.\/?#_-]|$)/i.test(src));
+}
 
 const STONE_VARIANT_WEIGHTS = [0.1, 0.2, 0.3, 0.5, 1] as const;
 
@@ -82,26 +81,17 @@ function pickImage(
     "photoMiddle" | "photoSmall" | "photos"
   >
 ): string {
-  if (product.photoMiddle) return product.photoMiddle;
-  if (product.photoSmall) return product.photoSmall;
-
   const photos = product.photos ?? [];
-  const main =
-    photos.find((photo) => photo.main) ?? photos[0];
-
-  return (
-    main?.middleSrc ??
-    main?.bigSrc ??
-    main?.smallSrc ??
-    DEFAULT_IMAGE
-  );
+  const main = photos.find((photo) => photo.main);
+  return [product.photoMiddle, product.photoSmall, main?.middleSrc, ...collectImages(photos)]
+    .find(isProductPhoto)?.trim() ?? "";
 }
 
 function collectImages(photos?: AdvantShopPhoto[] | null): string[] {
   if (!photos?.length) return [];
 
   return photos
-    .map((photo) => photo.bigSrc ?? photo.middleSrc ?? photo.smallSrc)
+    .map((photo) => [photo.bigSrc, photo.middleSrc, photo.smallSrc].find(isProductPhoto)?.trim())
     .filter((src): src is string => Boolean(src));
 }
 
@@ -531,21 +521,6 @@ export function pickOfferPrice(
 ): number {
   if (!offers?.length) return 0;
 
-  const inStock = offers.filter((offer) => {
-    const amount = parseAdvantShopAmount(offer.amount);
-    return amount === undefined || amount > 0;
-  });
-
-  const fromInStockMain = pickPositivePrice(
-    inStock.find((offer) => offer.isMain)?.price,
-  );
-  if (fromInStockMain !== undefined) return fromInStockMain;
-
-  const fromInStock = pickPositivePrice(
-    ...inStock.map((offer) => offer.price),
-  );
-  if (fromInStock !== undefined) return fromInStock;
-
   const main = offers.find((offer) => offer.isMain);
   const fromMain = pickPositivePrice(main?.price);
   if (fromMain !== undefined) return fromMain;
@@ -579,25 +554,6 @@ function buildSizeArtNos(
     const offer = item.offers.find((entry) => entry.sizeId === size.id);
     const artNo = offer?.artNo ?? fallbackArtNo;
     if (artNo) map[sizeKey] = artNo;
-  }
-
-  return Object.keys(map).length ? map : undefined;
-}
-
-function buildSizeStockAmounts(
-  item: AdvantShopProductDetails,
-  sizes: { id: number; name: string }[],
-): Record<string, number> | undefined {
-  if (!sizes.length || !item.offers?.length) return undefined;
-
-  const map: Record<string, number> = {};
-  for (const size of sizes) {
-    const sizeKey = size.name.trim();
-    if (!sizeKey) continue;
-    const offer = item.offers.find((entry) => entry.sizeId === size.id);
-    const amount = offer ? parseAdvantShopAmount(offer.amount) : undefined;
-    if (amount === undefined) continue;
-    map[sizeKey] = amount;
   }
 
   return Object.keys(map).length ? map : undefined;
@@ -725,10 +681,6 @@ export function mapCatalogProduct(
     : 0.2;
   const legacySlug = item.urlPath;
   const artNo = item.artNo?.trim() || undefined;
-  const stockAmount = stock?.stockAmount ?? getAdvantShopStockAmount(item);
-  const inStock =
-    stock?.inStock ??
-    (stockAmount === undefined ? true : stockAmount > 0);
   const listOfferArtNos = collectOfferArtNos(item);
   const offerArtNos = stock?.offerArtNos?.length
     ? [...new Set([...stock.offerArtNos, ...listOfferArtNos])]
@@ -752,20 +704,19 @@ export function mapCatalogProduct(
     name: item.name,
     category,
     price,
-    image: resolveProductImageUrl(pickImage(item)),
+    image: resolveProductImageUrl(pickImage(item) || pickImage({ photos: stock?.photos })),
     stoneWeight,
     badge: mapBadge(item),
     isNew,
     manufacturer,
     description,
-    images: resolveProductImages(collectImages(item.photos)),
+    images: resolveProductImages(collectImages(item.photos?.length ? item.photos : stock?.photos)),
     sizeOptions: resolveCatalogSizeOptions(sizeOptions, category),
     availableSizeOptions,
     artNo,
     offerArtNos,
     setArtNos: setArtNos?.length ? setArtNos : undefined,
-    stockAmount,
-    inStock,
+    inStock: true,
   };
 }
 export function mapProductDetails(
@@ -785,7 +736,7 @@ export function mapProductDetails(
 
   const rawImages = collectImages(item.photos);
   const images = resolveProductImages(rawImages);
-  const fallbackImage = images[0] ?? DEFAULT_IMAGE;
+  const fallbackImage = images[0] ?? "";
 
   const allSizes = item.sizeColorPicker?.sizes ?? [];
   const availableSizes = getAvailableSizePickerSizes(item);
@@ -825,8 +776,6 @@ export function mapProductDetails(
     item,
     sizeSource.length ? sizeSource : availableSizes,
   );
-  // Остатки по всем размерам (включая 0) — для проверки на чекауте
-  const sizeStockAmounts = buildSizeStockAmounts(item, allSizes);
   const sizeWeightGrams = buildSizeWeightGrams(item, allSizes);
   const sizePrices = buildSizePrices(item, allSizes);
   const sizeLengthMm =
@@ -837,10 +786,6 @@ export function mapProductDetails(
       : undefined;
   const legacySlug = item.urlPath;
   const setArtNos = resolveSetArtNos(properties);
-  const { stockAmount, inStock } = getAdvantShopDetailsStockInfo(
-    item,
-    category,
-  );
   const manufacturer = resolveAdvantShopManufacturer(
     item,
     parseManufacturerFromProperties(properties),
@@ -880,7 +825,6 @@ export function mapProductDetails(
     stoneVariants,
     artNo: artNo || undefined,
     sizeArtNos,
-    sizeStockAmounts,
     offerArtNos: collectOfferArtNos(item),
     weightGrams: pickDefaultWeightGrams(item, properties, sizeWeightGrams),
     sizeWeightGrams,
@@ -890,7 +834,6 @@ export function mapProductDetails(
     lengthMmLabel,
     sizeLengthMm,
     setArtNos: setArtNos.length ? setArtNos : undefined,
-    stockAmount,
-    inStock,
+    inStock: true,
   };
 }

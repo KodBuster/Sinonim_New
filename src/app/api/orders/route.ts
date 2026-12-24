@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { checkCartItemsStock } from "@/lib/advantshop/cart-stock";
 import { submitAdvantShopOrder } from "@/lib/advantshop/orders";
 import {
   isAdvantShopConfigured,
@@ -85,18 +84,6 @@ export async function POST(request: Request) {
   }
 
   try {
-    const stockCheck = await checkCartItemsStock(body.items.filter((item) => !isCartGift(item)));
-    if (!stockCheck.ok) {
-      return NextResponse.json(
-        {
-          error: stockCheck.message,
-          code: "OUT_OF_STOCK",
-          unavailable: stockCheck.unavailable,
-        },
-        { status: 409 },
-      );
-    }
-
     const sequentialNumber = String(await allocateNextOrderNumber());
 
     // Пока Sinonim_New в работе: заказы локально, без записи в AdvantShop/1С.
