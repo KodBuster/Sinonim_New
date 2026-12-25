@@ -61,7 +61,7 @@ export const PRODUCTS: RedesignProduct[] = [
     name: getProductDisplayName("191-013025", "Кольцо"),
     price: 15900,
     sku: "191-013025",
-    slug: "koltso-iz-serebra-925-s-ogranennym-sinteticheskim-almazom-0-05-g-0-25-karat-serebro-925-10043",
+    slug: "koltso-obyatiya-nezhnosti-10043",
     image: "/redesign/products/191-013025.webp",
   },
   {
@@ -70,7 +70,7 @@ export const PRODUCTS: RedesignProduct[] = [
     name: getProductDisplayName("191-019039", "Кольцо"),
     price: 18900,
     sku: "191-019039",
-    slug: "koltso-iz-serebra-925-s-ogranennymi-sinteticheskimi-almazami-0-091-g-s-dorozhkoy-0-46-karat-serebro-925-10018",
+    slug: "koltso-siyayushchaya-progulka-10018",
     image: "/redesign/products/191-019039.webp",
   },
   {
@@ -79,7 +79,7 @@ export const PRODUCTS: RedesignProduct[] = [
     name: getProductDisplayName("192-006020", "Серьги"),
     price: 16900,
     sku: "192-006020",
-    slug: "sergi-pusety-iz-serebra-925-s-ogranennymi-sinteticheskimi-almazami-0-05-g-0-25-karat-serebro-925-10015",
+    slug: "sergi-uzelok-na-schaste-10015",
     image: "/redesign/products/192-006020.webp",
   },
   {
@@ -88,7 +88,7 @@ export const PRODUCTS: RedesignProduct[] = [
     name: getProductDisplayName("192-041090", "Серьги"),
     price: 33900,
     sku: "192-041090",
-    slug: "sergi-pusety-iz-serebra-925-s-ogranennymi-sinteticheskimi-almazami-0-18-g-0-9-karat-serebro-925-10037",
+    slug: "sergi-pusety-chetyre-lepestka-10037",
     image: "/redesign/products/192-041090.webp",
   },
   {
@@ -97,7 +97,7 @@ export const PRODUCTS: RedesignProduct[] = [
     name: getProductDisplayName("195-037100", "Колье"),
     price: 59900,
     sku: "195-037100",
-    slug: "kole-iz-serebra-925-s-ogranennym-sinteticheskim-almazom-0-2-g-1-karat-serebro-925-10077",
+    slug: "kole-ryadom-s-serdtsem-torzhestvo-10077",
     image: "/redesign/products/195-037100.webp",
   },
   {
@@ -106,7 +106,7 @@ export const PRODUCTS: RedesignProduct[] = [
     name: getProductDisplayName("195-020025", "Колье"),
     price: 16900,
     sku: "195-020025",
-    slug: "kole-iz-serebra-925-s-ogranennym-sinteticheskim-almazom-0-05-g-0-25-karat-serebro-925-10044",
+    slug: "kole-nezhnaya-kaplya-10044",
     image: "/redesign/products/195-020025.webp",
   },
   {
@@ -115,7 +115,7 @@ export const PRODUCTS: RedesignProduct[] = [
     name: getProductDisplayName("JYG40646L", "Браслет"),
     price: 37900,
     sku: "JYG40646L",
-    slug: "braslet-s-brilliantom-0-2-karat-serebro-925-12874",
+    slug: "braslet-serebryanaya-nezhnost-12874",
     image: "/redesign/products/JYG40646L.webp",
   },
   {
@@ -124,7 +124,7 @@ export const PRODUCTS: RedesignProduct[] = [
     name: getProductDisplayName("191-006010", "Кольцо"),
     price: 7500,
     sku: "191-006010",
-    slug: "koltso-iz-serebra-925-s-ogranennymi-sinteticheskimi-almazami-0-025-g-s-dorozhkoy-0-13-karat-serebro-925-10032",
+    slug: "koltso-uzelok-na-schaste-10032",
     image: "/redesign/products/191-006010.webp",
   },
   {
@@ -133,7 +133,7 @@ export const PRODUCTS: RedesignProduct[] = [
     name: getProductDisplayName("191-049100", "Кольцо"),
     price: 39500,
     sku: "191-049100",
-    slug: "koltso-iz-serebra-925-s-ogranennym-sinteticheskim-almazom-0-2-g-1-karat-serebro-925-11546",
+    slug: "koltso-ty-osobennaya-11546",
     image: "/redesign/products/191-049100.webp",
   },
   {
@@ -142,7 +142,7 @@ export const PRODUCTS: RedesignProduct[] = [
     name: getProductDisplayName("191-041045", "Кольцо"),
     price: 18900,
     sku: "191-041045",
-    slug: "koltso-iz-serebra-925-s-ogranennymi-sinteticheskimi-almazami-0-09-g-s-bokovymi-kamnyami-0-45-karat-serebro-925-10031",
+    slug: "koltso-chetyre-lepestka-10031",
     image: "/redesign/products/191-041045.webp",
   },
   {
@@ -151,7 +151,7 @@ export const PRODUCTS: RedesignProduct[] = [
     name: getProductDisplayName("JYE60210L", "Серьги"),
     price: 59500,
     sku: "JYE60210L",
-    slug: "sergi-s-brilliantom-0-2-karat-serebro-925-12895",
+    slug: "sergi-pusety-vlyublennyy-duet-12895",
     image: "/images/JYE60210L_1.png",
   },
   {
@@ -160,7 +160,7 @@ export const PRODUCTS: RedesignProduct[] = [
     name: getProductDisplayName("JYN60328L-47", "Колье"),
     price: 33900,
     sku: "JYN60328L-47",
-    slug: "kole-0-2-karat-serebro-925-12890",
+    slug: "kole-lichnoe-schaste-12890",
     image: `${ASSET}/products/JYN60328L.webp`,
   },
   {
@@ -169,7 +169,7 @@ export const PRODUCTS: RedesignProduct[] = [
     name: getProductDisplayName("JYB50576L-5", "Браслет"),
     price: 39950,
     sku: "JYB50576L-5",
-    slug: "braslet-s-brilliantom-0-2-karat-serebro-925-12894",
+    slug: "braslet-noch-zhelaniy-12894",
     image: `${ASSET}/products/JYB50576L.webp`,
   },
 ];

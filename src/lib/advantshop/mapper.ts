@@ -15,6 +15,8 @@ import {
   isLengthMmPropertyName,
 } from "@/lib/product-length";
 import { resolveSetArtNos } from "@/lib/product-complect";
+import migratedSlugs from "@/lib/product-migration.json";
+import { getProductDisplayName } from "@/lib/product-display-names";
 import { buildSeoProductSlug } from "@/lib/product-slug";
 import { normalizeProductDescription } from "@/lib/product-description";
 import { resolveProductImageUrl, resolveProductImages } from "./images";
@@ -653,6 +655,9 @@ function resolveCatalogSizeOptions(
   return undefined;
 }
 
+// Keep published URLs stable if an offer SKU or display name changes.
+const publishedSlugs: Record<string, string> = migratedSlugs;
+
 export function mapCatalogProduct(
   item: AdvantShopCatalogProduct,
   category: CategorySlug,
@@ -693,13 +698,7 @@ export function mapCatalogProduct(
 
   return {
     id: String(item.productId),
-    slug: buildSeoProductSlug({
-      name: item.name,
-      category,
-      stoneWeight,
-      legacySlug,
-      productId: String(item.productId),
-    }),
+    slug: publishedSlugs[item.productId] ?? buildSeoProductSlug(getProductDisplayName(artNo, item.name), String(item.productId)),
     urlPath: legacySlug,
     name: item.name,
     category,
@@ -794,13 +793,7 @@ export function mapProductDetails(
 
   return {
     id: String(item.productId),
-    slug: buildSeoProductSlug({
-      name: item.name,
-      category,
-      stoneWeight,
-      legacySlug,
-      productId: String(item.productId),
-    }),
+    slug: publishedSlugs[item.productId] ?? buildSeoProductSlug(getProductDisplayName(artNo, item.name), String(item.productId)),
     urlPath: legacySlug,
     name: item.name,
     category,

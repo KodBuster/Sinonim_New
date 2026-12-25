@@ -1,4 +1,4 @@
-import type { CategorySlug, Product } from "@/lib/products";
+import type { Product } from "@/lib/products";
 
 const CYRILLIC_TO_LATIN: Record<string, string> = {
   а: "a",
@@ -27,24 +27,13 @@ const CYRILLIC_TO_LATIN: Record<string, string> = {
   ц: "ts",
   ч: "ch",
   ш: "sh",
-  щ: "sch",
+  щ: "shch",
   ъ: "",
   ы: "y",
   ь: "",
   э: "e",
   ю: "yu",
   я: "ya",
-};
-
-const GENERIC_LEGACY_SLUG =
-  /^(koltso|sergi|kole|braslet|podarok)(-\d+)?$/i;
-
-const CATEGORY_FALLBACK: Record<CategorySlug, string> = {
-  rings: "koltso",
-  earrings: "sergi",
-  pendants: "podveska",
-  bracelets: "braslet",
-  gifts: "podarok",
 };
 
 function transliterate(value: string): string {
@@ -62,52 +51,9 @@ function slugify(value: string): string {
     .replace(/-{2,}/g, "-");
 }
 
-function formatWeightSlug(weight: number): string {
-  const normalized = weight.toFixed(2).replace(/\.?0+$/, "").replace(".", "-");
-  return `${normalized}-karat`;
-}
-
-type BuildSeoProductSlugInput = {
-  name: string;
-  category: CategorySlug;
-  stoneWeight: number;
-  legacySlug: string;
-  productId: string;
-};
-
-export function buildSeoProductSlug({
-  name,
-  category,
-  stoneWeight,
-  legacySlug,
-  productId,
-}: BuildSeoProductSlugInput): string {
-  if (!GENERIC_LEGACY_SLUG.test(legacySlug)) {
-    return legacySlug;
-  }
-
-  const fallback = CATEGORY_FALLBACK[category];
-  let nameSlug = slugify(name)
-    // Название уже содержит каратность / металл — не дублируем в хвосте slug.
-    .replace(/-\d+(?:-\d+)?-karat$/i, "")
-    .replace(/-(?:iz-)?serebra-925$/i, "")
-    .replace(/-serebro-925$/i, "");
-
-  if (!nameSlug || nameSlug === fallback) {
-    nameSlug = `${fallback}-s-brilliantom`;
-  }
-
-  const slug = `${nameSlug}-${formatWeightSlug(stoneWeight)}-serebro-925-${productId}`
-    .replace(/-{2,}/g, "-")
-    .slice(0, 120);
-
-  // Не обрезаем productId — по нему ищем товар после смены названия.
-  if (!slug.endsWith(`-${productId}`)) {
-    const maxBase = Math.max(0, 120 - productId.length - 1);
-    return `${slug.slice(0, maxBase).replace(/-+$/g, "")}-${productId}`;
-  }
-
-  return slug || `${fallback}-${productId}`;
+export function buildSeoProductSlug(name: string, productId: string): string {
+  const base = slugify(name.split(/ из серебра/i)[0]) || "product";
+  return base.slice(0, 119 - productId.length).replace(/-+$/, "") + "-" + productId;
 }
 
 export function findProductBySlug(

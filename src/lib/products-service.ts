@@ -35,7 +35,7 @@ const getCachedAdvantShopCatalog = unstable_cache(
       categoryKey === "all" ? undefined : (categoryKey as CategorySlug);
     return fetchAdvantShopProducts({ category, sort });
   },
-  ["advantshop-catalog-v7-visible-products"],
+  ["advantshop-catalog-v8-display-slugs"],
   { revalidate: CATALOG_REVALIDATE_SECONDS, tags: ["catalog"] }
 );
 

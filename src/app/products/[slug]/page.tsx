@@ -6,7 +6,7 @@ import { ProductPage } from "@/components/product/ProductPage";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildPageMetadata } from "@/lib/metadata";
 import { getRequestSiteUrl } from "@/lib/request-site-url";
-import { buildProductMetaDescription } from "@/lib/product-metadata";
+import { buildProductMetaDescription, buildProductTitle } from "@/lib/product-metadata";
 import { isLegacyProductSlug } from "@/lib/product-slug";
 import { buildProductJsonLd } from "@/lib/product-schema";
 import {
@@ -19,6 +19,7 @@ export const dynamic = "force-dynamic";
 const loadProduct = cache(getProductDetails);
 
 type PageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
   params: Promise<{ slug: string }>;
 };
 
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: PageProps) {
     const canonicalSlug = product.slug;
 
     return buildPageMetadata({
-      title: `${product.name} — купить в Синоним`,
+      title: buildProductTitle(product),
       description: buildProductMetaDescription(product),
       path: `/products/${canonicalSlug}`,
       siteUrl: await getRequestSiteUrl(),
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }: PageProps) {
   }
 }
 
-export default async function ProductRoute({ params }: PageProps) {
+export default async function ProductRoute({ params, searchParams }: PageProps) {
   const { slug } = await params;
 
   let product;
@@ -61,7 +62,12 @@ export default async function ProductRoute({ params }: PageProps) {
   }
 
   if (isLegacyProductSlug(slug, product)) {
-    permanentRedirect(`/products/${product.slug}`);
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(await searchParams)) {
+      if (Array.isArray(value)) value.forEach((item) => query.append(key, item));
+      else if (value !== undefined) query.set(key, value);
+    }
+    permanentRedirect(`/products/${product.slug}${query.size ? "?" + query : ""}`);
   }
 
   const relatedProducts = getRelatedProducts(product, 12).catch((error) => {

@@ -1,43 +1,27 @@
-import {
-  formatInsertMassLabel,
-  WITH_SYNTHETIC_DIAMOND,
-} from "@/lib/synthetic-diamond-labels";
-import { getProductCaratWeightLabel } from "@/lib/product-weight";
-import {
-  CATEGORIES,
-  formatPrice,
-  type ProductDetails,
-} from "@/lib/products";
+import type { ProductDetails } from "@/lib/products";
 
-const MAX_META_DESCRIPTION_LENGTH = 160;
+function jewelryName(product: ProductDetails) {
+  // Older catalog names may already include the metal and insert weight.
+  return product.name.split(/ из серебра/i)[0].replace(/^Браслет теннисный$/i, "Теннисный браслет");
+}
 
-function truncateMetaDescription(text: string): string {
-  if (text.length <= MAX_META_DESCRIPTION_LENGTH) return text;
+function hasMultipleStones(product: ProductDetails) {
+  return /алмазами|алмазов|\d+\s*брил/i.test(product.description ?? "");
+}
 
-  const cut = text.slice(0, MAX_META_DESCRIPTION_LENGTH - 1);
-  const lastSpace = cut.lastIndexOf(" ");
-
-  if (lastSpace > MAX_META_DESCRIPTION_LENGTH * 0.6) {
-    return `${cut.slice(0, lastSpace)}…`;
-  }
-
-  return `${cut}…`;
+export function buildProductTitle(product: ProductDetails): string {
+  const stones = hasMultipleStones(product) ? "синтетическими алмазами" : "синтетическим алмазом";
+  return `${jewelryName(product)} из серебра 925 с ${stones} — Синоним`;
 }
 
 export function buildProductMetaDescription(product: ProductDetails): string {
-  const category = CATEGORIES[product.category].title.toLowerCase();
-  const carat = getProductCaratWeightLabel(product);
-  const mass = formatInsertMassLabel(
-    Number.parseFloat(carat.replace(",", ".")) || product.stoneWeight,
-  );
-  const price = formatPrice(product.price);
-
-  const description = [
-    `${product.name} — ${category} из серебра 925 ${WITH_SYNTHETIC_DIAMOND}, ${mass}.`,
-    `${product.metal}.`,
-    "Добровольная аттестация качества, доставка по России, шоурум в Москве.",
-    price,
-  ].join(" ");
-
-  return truncateMetaDescription(description);
+  const stones = hasMultipleStones(product)
+    ? "огранёнными синтетическими алмазами"
+    : "огранённым синтетическим алмазом";
+  const name = jewelryName(product).replace(/^./, (letter) => letter.toLowerCase());
+  const first = `Купить ${name} из серебра 925 с ${stones}.`;
+  const coating = /родиев|родирован/i.test(product.metal + " " + product.description);
+  const extra = coating ? "Родиевое покрытие, гарантия 2 года." : "Гарантия 2 года.";
+  const full = `${first} ${extra} Доставка по России.`;
+  return full.length <= 160 ? full : `${first} Гарантия 2 года. Доставка по России.`;
 }
