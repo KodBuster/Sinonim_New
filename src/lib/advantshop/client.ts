@@ -2,8 +2,10 @@ import {
   getAdvantShopBaseUrl,
   getAdvantShopClientApiKey,
   getAdvantShopServerApiKey,
+  getCategoryUrlMap,
   CATALOG_REVALIDATE_SECONDS,
 } from "./config";
+import type { AdvantShopCategoriesResponse } from "./types";
 
 type FetchOptions = {
   method?: "GET" | "POST";
@@ -174,6 +176,40 @@ async function parseAdvantShopResponse<T>(
   return payload;
 }
 
+function orderApiUrl(path: string) {
+  const catalog = getAdvantShopBaseUrl();
+  const override = process.env.ADVANTSHOP_ORDERS_BASE_URL?.trim();
+  const base = override || (new URL(catalog).hostname === "shop.synonym-jewelry.ru"
+    ? "https://profi.alfaseller.ru/437286-kfbw"
+    : catalog);
+  const url = buildAdvantShopUrl(base, path);
+  if (url.protocol === "http:") url.protocol = "https:";
+  if (url.protocol !== "https:") throw new Error("AdvantShop orders require HTTPS");
+  return url;
+}
+
+export async function checkOrderApi() {
+  try {
+    const url = orderApiUrl("/api/categories");
+    url.searchParams.set("parentCategoryId", "0");
+    url.searchParams.set("extended", "true");
+    const key = getAdvantShopServerApiKey();
+    url.searchParams.set("apikey", key);
+    const response = await fetchWithTimeout(url.toString(), {
+      headers: { Accept: "application/json", "X-API-KEY": key },
+      redirect: "manual",
+      next: { revalidate: 120 },
+    }, 6000);
+    if (!response.ok) return `http_${response.status}`;
+    const data = await response.json() as AdvantShopCategoriesResponse & AdvantShopApiEnvelope;
+    if (data.status === "error") return "api_error";
+    const expected = new Set(Object.values(getCategoryUrlMap()));
+    return data.categories?.some(category => expected.has(category.url)) ? "ok" : "catalog_unconfirmed";
+  } catch (error) {
+    return error instanceof SyntaxError ? "invalid_response" : "unreachable";
+  }
+}
+
 async function advantshopRequest<T>(
   path: string,
   apiKey: string,
@@ -181,14 +217,7 @@ async function advantshopRequest<T>(
   extraHeaders?: Record<string, string>
 ): Promise<T> {
   const creatingOrder = path === "/api/order/add";
-  const base = creatingOrder
-    ? process.env.ADVANTSHOP_ORDERS_BASE_URL?.trim() || getAdvantShopBaseUrl()
-    : getAdvantShopBaseUrl();
-  const url = buildAdvantShopUrl(base, path);
-  if (creatingOrder) {
-    if (url.protocol === "http:") url.protocol = "https:";
-    if (url.protocol !== "https:") throw new Error("AdvantShop orders require HTTPS");
-  }
+  const url = creatingOrder ? orderApiUrl(path) : buildAdvantShopUrl(getAdvantShopBaseUrl(), path);
   url.searchParams.set("apikey", apiKey);
 
   if (options.searchParams) {
