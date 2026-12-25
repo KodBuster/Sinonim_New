@@ -16,6 +16,7 @@ if (amvera) {
   env.PORT ||= "80";
   env.HOSTNAME = "0.0.0.0";
   env.ORDER_DATA_DIR = "/data";
+  env.PAID_GOALS_WORKER ??= "1";
 }
 const caBundle = resolve(dirname(server), "russian-trusted-ca.pem");
 if (existsSync(caBundle)) env.NODE_EXTRA_CA_CERTS ||= caBundle;

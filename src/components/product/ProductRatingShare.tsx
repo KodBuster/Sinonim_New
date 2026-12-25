@@ -1,5 +1,7 @@
 "use client";
 
+import { trackProductAction } from "@/lib/analytics/metrika";
+
 import { useEffect, useRef, useState } from "react";
 
 type Distribution = { rating: number; count: number }[];
@@ -12,6 +14,7 @@ export function ProductRatingShare({ slug }: { slug: string }) {
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   function showResult(copied: boolean) {
+    if (copied) trackProductAction("copy_product_link", slug);
     window.clearTimeout(timer.current);
     setMessage(copied ? "✓ Ссылка скопирована" : "Не удалось скопировать ссылку. Попробуйте ещё раз.");
     timer.current = window.setTimeout(() => setMessage(""), copied ? 3000 : 6000);
@@ -36,6 +39,15 @@ export function ProductRatingShare({ slug }: { slug: string }) {
 
   async function copyLink() {
     const url = new URL(`/products/${encodeURIComponent(slug)}`, window.location.origin).href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ url });
+        trackProductAction("share_product", slug);
+        return;
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") return;
+      }
+    }
     try {
       await navigator.clipboard.writeText(url);
       showResult(true);

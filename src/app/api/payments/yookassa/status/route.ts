@@ -1,3 +1,4 @@
+import { verifiedPayment } from "@/lib/analytics/paid";
 import { NextResponse } from "next/server";
 import { getYooKassaPayment } from "@/lib/yookassa/client";
 import { isYooKassaConfigured } from "@/lib/yookassa/config";
@@ -11,7 +12,7 @@ export async function GET(request: Request) {
   }
 
   const paymentId = new URL(request.url).searchParams.get("paymentId");
-  if (!paymentId) {
+  if (!paymentId || !/^[a-zA-Z0-9_-]{1,80}$/.test(paymentId)) {
     return NextResponse.json(
       { error: "Не указан идентификатор платежа" },
       { status: 400 },
@@ -21,10 +22,15 @@ export async function GET(request: Request) {
   try {
     const payment = await getYooKassaPayment(paymentId);
 
+    if (payment.id !== paymentId) return NextResponse.json({ error: "Неверный платёж" }, { status: 502 });
+    await verifiedPayment(payment).catch(() => console.warn("[metrika] payment confirmation deferred"));
     return NextResponse.json({
+      test: payment.test === true,
       id: payment.id,
       status: payment.status,
       paid: payment.paid,
+      amount: Number(payment.amount.value),
+      currency: payment.amount.currency,
       orderId: payment.metadata?.order_id,
     });
   } catch (error) {

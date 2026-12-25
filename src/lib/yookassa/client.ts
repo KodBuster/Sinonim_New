@@ -81,5 +81,8 @@ export async function createYooKassaPayment(params: {
 export async function getYooKassaPayment(
   paymentId: string,
 ): Promise<YooKassaPayment> {
-  return yookassaFetch<YooKassaPayment>(`/payments/${paymentId}`);
+  if (!/^[a-zA-Z0-9_-]{1,80}$/.test(paymentId)) throw new Error("Invalid payment ID");
+  return yookassaFetch<YooKassaPayment>(`/payments/${paymentId}`, {
+    cache: "no-store", signal: AbortSignal.timeout(8000),
+  });
 }

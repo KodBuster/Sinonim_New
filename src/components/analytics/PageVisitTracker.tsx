@@ -37,7 +37,10 @@ export function PageVisitTracker() {
     if (!pathname) return;
 
     const entry = PAGE_GOALS.find((item) => item.match(pathname));
-    if (!entry) return;
+    if (!entry) {
+      lastKeyRef.current = null;
+      return;
+    }
 
     const key = `${pathname}:${entry.goal}`;
     if (lastKeyRef.current === key) return;

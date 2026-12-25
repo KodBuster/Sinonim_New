@@ -1,5 +1,7 @@
 "use client";
 
+import { trackProductAction } from "@/lib/analytics/metrika";
+
 import {
   createContext,
   useCallback,
@@ -59,12 +61,13 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   );
 
   const toggleItem = useCallback((slug: string) => {
+    if (!slugs.includes(slug)) trackProductAction("add_to_wishlist", slug);
     setSlugs((prev) =>
       prev.includes(slug)
         ? prev.filter((item) => item !== slug)
         : [...prev, slug]
     );
-  }, []);
+  }, [slugs]);
 
   const removeItem = useCallback((slug: string) => {
     setSlugs((prev) => prev.filter((item) => item !== slug));

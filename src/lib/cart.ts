@@ -8,6 +8,8 @@ export type CartItem = {
   stoneLabel: string;
   size: string | null;
   quantity: number;
+  baseArtNo?: string;
+  category?: import("./products").CategorySlug;
   artNo?: string;
 };
 
@@ -42,5 +44,5 @@ export function getCartTotal(items: CartItem[]): number {
 }
 
 export function getCartCount(items: CartItem[]): number {
-  return items.reduce((sum, item) => sum + item.quantity, 0);
+  return items.filter(item => !isCartGift(item)).reduce((sum, item) => sum + item.quantity, 0);
 }

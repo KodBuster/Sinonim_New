@@ -1,5 +1,7 @@
 ﻿"use client";
 
+import { trackCartChange } from "@/lib/analytics/metrika";
+
 import Link from "next/link";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { useCart } from "@/context/CartContext";
@@ -7,9 +9,9 @@ import { isCartGift } from "@/lib/cart";
 import { formatPrice } from "@/lib/products";
 
 export function CartView() {
-  const { items, total, removeItem, updateQuantity, clearCart } = useCart();
+  const { items, count, total, removeItem, updateQuantity, clearCart } = useCart();
 
-  if (items.length === 0) {
+  if (count === 0) {
     return (
       <section className="py-16 md:py-24">
         <div className="mx-auto max-w-7xl px-4 md:px-6 lg:px-10 text-center">
@@ -44,7 +46,10 @@ export function CartView() {
           </div>
           <button
             type="button"
-            onClick={clearCart}
+            onClick={() => {
+              items.forEach(item => trackCartChange(item, -item.quantity));
+              clearCart();
+            }}
             className="text-sm text-brand-muted hover:text-brand-terracotta transition-colors"
           >
             Очистить корзину
@@ -145,7 +150,7 @@ export function CartView() {
 
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between text-brand-muted">
-                  <span>Товары ({items.length})</span>
+                  <span>Товары ({count})</span>
                   <span>{formatPrice(total)}</span>
                 </div>
                 <div className="flex justify-between text-brand-muted">

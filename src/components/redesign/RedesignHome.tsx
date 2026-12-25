@@ -1,5 +1,7 @@
 "use client";
 
+import { trackHeroBannerClick } from "@/lib/analytics/metrika";
+
 import { CarouselChevron } from "@/components/CarouselChevron";
 import Link from "next/link";
 import Image from "next/image";
@@ -315,7 +317,7 @@ export function RedesignHome({ socialProducts, productImages }: {
                   <span className="hero-kicker">{s.eyebrow}</span>
                   <h1>{s.title}</h1>
                   <p>{s.description}</p>
-                  <Link className="hero-cta" href={s.href}>
+                  <Link onClick={trackHeroBannerClick} className="hero-cta" href={s.href}>
                     {s.cta}
                   </Link>
                 </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { trackProductAction } from "@/lib/analytics/metrika";
+
 import {
   createContext,
   useCallback,
@@ -21,6 +23,7 @@ import {
 } from "@/lib/product-weight";
 
 type ProductSelectionContextValue = {
+  baseArtNo?: string;
   selectedSize: string | null;
   setSelectedSize: (size: string | null) => void;
   selectedSizeLabel: string | null;
@@ -89,6 +92,7 @@ export function ProductSelectionProvider({
 
   const setSelectedSize = useCallback(
     (size: string | null) => {
+      if (size && size !== selectedSize) trackProductAction("select_size", product.slug, size);
       setSelectedSizeState(size);
       if (typeof window === "undefined") return;
       const params = new URLSearchParams(window.location.search);
@@ -98,11 +102,12 @@ export function ProductSelectionProvider({
       const next = `${query ? `${pathname}?${query}` : pathname}${window.location.hash}`;
       router.replace(next, { scroll: false });
     },
-    [pathname, router],
+    [pathname, router, selectedSize, product.slug],
   );
 
   const value = useMemo(
     () => ({
+      baseArtNo: product.artNo,
       selectedSize,
       setSelectedSize,
       selectedSizeLabel: getProductSizeLabel(product, selectedSize) ?? null,

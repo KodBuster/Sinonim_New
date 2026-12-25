@@ -1,5 +1,7 @@
 ﻿"use client";
 
+import { trackProductAction } from "@/lib/analytics/metrika";
+
 import {
   useCallback,
   useEffect,
@@ -14,7 +16,6 @@ import { createPortal } from "react-dom";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { useCart } from "@/context/CartContext";
-import { trackAddToCart } from "@/lib/analytics/metrika";
 import { formatPrice, type CategorySlug } from "@/lib/products";
 import { galleryObjectFitForSrc } from "@/lib/product-media";
 import { modelPreviewStyle } from "@/lib/product-display-images";
@@ -1466,22 +1467,17 @@ function ProductGalleryModalActions({
   inStock = true,
 }: ProductGalleryModalFooterProps) {
   const { addItem } = useCart();
-  const { selectedSize, selectedSizeLabel, artNo, price: selectedPrice, diamondWeight } =
+  const { selectedSize, baseArtNo, artNo, price: selectedPrice, diamondWeight } =
     useProductSelection();
   const cartStoneLabel = formatInsertMassLabel(diamondWeight);
 
   const handleBuy = useCallback(() => {
     if (!inStock) return;
 
-    const variant = [
-      cartStoneLabel,
-      selectedSizeLabel != null ? `размер ${selectedSizeLabel}` : null,
-    ]
-      .filter(Boolean)
-      .join(", ");
-
     addItem({
       productSlug: slug,
+      baseArtNo,
+      category,
       name,
       image: productImage,
       price: selectedPrice,
@@ -1489,13 +1485,6 @@ function ProductGalleryModalActions({
       stoneLabel: cartStoneLabel,
       size: selectedSize,
       artNo,
-    });
-    trackAddToCart({
-      id: artNo ?? slug,
-      name,
-      price: selectedPrice,
-      category,
-      variant: variant || undefined,
     });
   }, [
     addItem,
@@ -1508,7 +1497,7 @@ function ProductGalleryModalActions({
     productImage,
     selectedPrice,
     selectedSize,
-    selectedSizeLabel,
+    baseArtNo,
     slug,
   ]);
 
@@ -1790,6 +1779,13 @@ export function ProductGallery({
   }, [images, slug, videoUrl]);
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const engaged = useRef<string | null>(null);
+  useEffect(() => {
+    if (activeIndex > 0 && slides[activeIndex]?.type === "image" && engaged.current !== slug) {
+      engaged.current = slug;
+      trackProductAction("gallery_engaged", slug);
+    }
+  }, [activeIndex, slides, slug]);
   const [modalOpen, setModalOpen] = useState(false);
 
   if (slides.length === 0) return null;

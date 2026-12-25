@@ -1,4 +1,4 @@
-import type { CartItem } from "@/lib/cart";
+import { isCartGift, type CartItem } from "@/lib/cart";
 import type { Order } from "@/lib/checkout";
 import type { CategorySlug } from "@/lib/products";
 
@@ -105,6 +105,18 @@ function callMetrika(method: string, ...args: unknown[]) {
   });
 }
 
+export function readClientId(): Promise<string | undefined> {
+  return new Promise(resolve => {
+    const timer = setTimeout(() => resolve(undefined), 300);
+    try {
+      window.ym?.(111384290, "getClientID", (id: string) => {
+        clearTimeout(timer);
+        resolve(/^\d{1,24}$/.test(id) ? String(id) : undefined);
+      });
+    } catch { resolve(undefined); }
+  });
+}
+
 function pushDataLayer(payload: Record<string, unknown>) {
   if (typeof window === "undefined") return;
   window.dataLayer = window.dataLayer || [];
@@ -133,7 +145,7 @@ function toMetrikaProduct(product: EcommerceProduct) {
 }
 
 function pushEcommerce(
-  action: "detail" | "add" | "checkout" | "purchase",
+  action: "detail" | "add" | "remove" | "purchase",
   products: EcommerceProduct[],
   actionField?: Record<string, unknown>
 ) {
@@ -143,11 +155,6 @@ function pushEcommerce(
     if (action === "purchase") {
       ecommerce.purchase = {
         actionField: actionField ?? {},
-        products: products.map(toMetrikaProduct),
-      };
-    } else if (action === "checkout") {
-      ecommerce.checkout = {
-        actionField: actionField ?? { step: 1 },
         products: products.map(toMetrikaProduct),
       };
     } else {
@@ -163,22 +170,22 @@ function mapCartItemToEcommerce(
   item: CartItem,
   category?: CategorySlug
 ): EcommerceProduct {
-  const variant = [item.stoneLabel, item.size != null ? `размер ${item.size}` : null]
+  const variant = [item.artNo, item.size != null ? `размер ${item.size}` : null]
     .filter(Boolean)
     .join(", ");
 
   return {
-    id: item.artNo ?? item.productSlug,
+    id: item.baseArtNo ?? item.artNo ?? item.productSlug,
     name: item.name,
     price: item.price,
-    category,
+    category: category ?? item.category,
     quantity: item.quantity,
     variant: variant || undefined,
   };
 }
 
 function mapOrderItems(order: Order): EcommerceProduct[] {
-  return order.items.map((item) => mapCartItemToEcommerce(item));
+  return order.items.filter(item => !isCartGift(item)).map((item) => mapCartItemToEcommerce(item));
 }
 
 function readTrackedIds(storageKey: string): Set<string> {
@@ -198,7 +205,7 @@ function markTrackedId(storageKey: string, id: string) {
 
   const tracked = readTrackedIds(storageKey);
   tracked.add(id);
-  sessionStorage.setItem(storageKey, JSON.stringify([...tracked]));
+  try { sessionStorage.setItem(storageKey, JSON.stringify([...tracked])); } catch { /* private browsing */ }
 }
 
 function trackOnce(
@@ -230,51 +237,46 @@ export function trackViewItem(input: {
     },
   ]);
   reachGoal("view_item", { product_id: input.id });
+  const key = "sinonim-viewed-products";
+  const seen = readTrackedIds(key);
+  if (seen.size < 3 && !seen.has(input.id)) {
+    markTrackedId(key, input.id);
+    if (seen.size === 2) reachGoal("view_3_products");
+  }
 }
 
-export function trackAddToCart(input: {
-  id: string;
-  name: string;
-  price: number;
-  category: CategorySlug;
-  quantity?: number;
-  variant?: string;
-}) {
-  pushEcommerce("add", [
-    {
-      id: input.id,
-      name: input.name,
-      price: input.price,
-      category: input.category,
-      quantity: input.quantity ?? 1,
-      variant: input.variant,
-    },
-  ]);
-  reachGoal("add_to_cart", { product_id: input.id });
+export function trackCartChange(item: CartItem, delta: number) {
+  if (!delta || isCartGift(item)) return;
+  const product = mapCartItemToEcommerce({ ...item, quantity: Math.abs(delta) });
+  pushEcommerce(delta > 0 ? "add" : "remove", [product]);
+  reachGoal(delta > 0 ? "add_to_cart" : "remove_from_cart", {
+    product_id: product.id, quantity: product.quantity,
+  });
+}
+
+export function trackProductAction(
+  goal: "select_size" | "add_to_wishlist" | "share_product" | "copy_product_link" | "gallery_engaged",
+  slug: string,
+  size?: string,
+) {
+  reachGoal(goal, { product_slug: slug, ...(size ? { size } : {}) });
 }
 
 export function trackBeginCheckout(items: CartItem[]) {
-  if (!items.length) return;
-
-  pushEcommerce(
-    "checkout",
-    items.map((item) => mapCartItemToEcommerce(item)),
-    { step: 1 }
-  );
-  reachGoal("begin_checkout");
+  if (items.some(item => !isCartGift(item) && item.quantity > 0)) reachGoal("begin_checkout");
 }
 
 export function trackOrderSubmit(order: Order) {
   trackOnce(TRACKED_ORDERS_KEY, order.id, () => {
     reachGoal("order_submit", {
       order_id: order.advantshopOrderNumber ?? order.id,
-      order_price: order.total,
-      currency: "RUB",
+      order_total: order.total,
     });
   });
 }
 
 export function trackPurchase(order: Order) {
+  if (order.paymentStatus !== "succeeded" || !order.paymentId || !mapOrderItems(order).length) return;
   trackOnce(TRACKED_PURCHASES_KEY, order.id, () => {
     pushEcommerce("purchase", mapOrderItems(order), {
       id: order.advantshopOrderNumber ?? order.id,
@@ -289,8 +291,8 @@ export function trackPurchase(order: Order) {
   });
 }
 
-/** Уведомление админам в MAX при срабатывании purchase (best-effort). */
-function notifyMaxPurchase(order: Order) {
+/** Уведомление админам в MAX при заказе или онлайн-оплате (best-effort). */
+export function notifyMaxPurchase(order: Order) {
   if (typeof window === "undefined") return;
 
   void fetch("/api/notify/max-purchase", {

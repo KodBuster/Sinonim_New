@@ -19,11 +19,11 @@ export function ProductViewTracker({
   category,
   variant,
 }: ProductViewTrackerProps) {
-  const trackedRef = useRef(false);
+  const trackedRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (trackedRef.current) return;
-    trackedRef.current = true;
+    if (trackedRef.current === id) return;
+    trackedRef.current = id;
 
     trackViewItem({ id, name, price, category, variant });
   }, [id, name, price, category, variant]);

@@ -1,3 +1,5 @@
+import { verifiedPayment } from "@/lib/analytics/paid";
+import { getYooKassaPayment } from "@/lib/yookassa/client";
 import { NextResponse } from "next/server";
 import type { YooKassaWebhookEvent } from "@/lib/yookassa/types";
 
@@ -17,13 +19,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid webhook payload" }, { status: 400 });
   }
 
-  console.info("YooKassa webhook:", {
-    event,
-    paymentId: payment.id,
-    status: payment.status,
-    orderId: payment.metadata?.order_id,
-    paid: payment.paid,
-  });
+  if (event === "payment.succeeded") {
+    if (typeof payment.id !== "string" || !/^[a-zA-Z0-9_-]{1,80}$/.test(payment.id)) {
+      return NextResponse.json({ error: "Invalid id" }, { status: 400 });
+    }
+    try {
+      const actual = await getYooKassaPayment(payment.id);
+      if (actual.id !== payment.id) throw new Error("Payment mismatch");
+      await verifiedPayment(actual);
+    } catch {
+      return NextResponse.json({ ok: false }, { status: 503 });
+    }
+  }
 
   return NextResponse.json({ ok: true });
 }

@@ -68,6 +68,11 @@ export function CheckoutSuccess() {
         );
         const data = (await response.json()) as {
           paid?: boolean;
+          test?: boolean;
+          orderId?: string;
+          id?: string;
+          amount?: number;
+          currency?: string;
           status?: string;
           error?: string;
         };
@@ -78,12 +83,16 @@ export function CheckoutSuccess() {
 
         if (cancelled) return true;
 
-        if (data.paid || data.status === "succeeded") {
+        if (data.status === "succeeded" && data.paid === true) {
+          if (data.orderId !== orderId || data.id !== paymentId || data.amount !== parsedOrder.total || data.currency !== "RUB") {
+            throw new Error("Данные оплаты не совпадают с заказом.");
+          }
           const completedOrder: Order = {
             ...parsedOrder,
             paymentId,
             paymentStatus: "succeeded",
           };
+          if (data.test) purchaseTrackedRef.current = true;
           saveOrder(completedOrder);
           clearCart();
           sessionStorage.removeItem(PENDING_ORDER_STORAGE_KEY);

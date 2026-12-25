@@ -8,6 +8,8 @@ export type YooKassaPayment = {
   id: string;
   status: YooKassaPaymentStatus;
   paid: boolean;
+  test?: boolean;
+  captured_at?: string;
   amount: {
     value: string;
     currency: string;

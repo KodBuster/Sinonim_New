@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
-import { trackAddToCart } from "@/lib/analytics/metrika";
 import { FREE_DELIVERY_THRESHOLD } from "@/lib/checkout";
 import { formatInsertMassLabel } from "@/lib/synthetic-diamond-labels";
 import { formatPrice, type ProductDetails } from "@/lib/products";
@@ -103,11 +102,6 @@ export function ProductConfigurator({
   product,
   showAccordions = true,
 }: ProductConfiguratorProps) {
-  const defaultVariant =
-    product.stoneVariants.find(
-      (variant) => Math.abs(variant.weight - product.stoneWeight) < 0.001,
-    ) ?? product.stoneVariants[0];
-
   const { selectedSize, setSelectedSize, selectedSizeLabel, artNo, price, diamondWeight } =
     useProductSelection();
   const cartStoneLabel = formatInsertMassLabel(diamondWeight);
@@ -163,15 +157,8 @@ export function ProductConfigurator({
     }
     if (!canBuy) return;
 
-    const variant = [
-      defaultVariant.label,
-      selectedSizeLabel != null ? `размер ${selectedSizeLabel}` : null,
-    ]
-      .filter(Boolean)
-      .join(", ");
-
     addItem({
-      productSlug: product.slug,
+      productSlug: product.slug, baseArtNo: product.artNo, category: product.category,
       name: product.name,
       image: product.image,
       price,
@@ -179,13 +166,6 @@ export function ProductConfigurator({
       stoneLabel: cartStoneLabel,
       size: selectedSize,
       artNo,
-    });
-    trackAddToCart({
-      id: artNo ?? product.slug,
-      name: product.name,
-      price,
-      category: product.category,
-      variant: variant || undefined,
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 3000);

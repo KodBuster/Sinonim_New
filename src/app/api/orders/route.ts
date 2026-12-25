@@ -1,3 +1,4 @@
+import { rememberOrder } from "@/lib/analytics/paid";
 import { NextResponse } from "next/server";
 import { submitAdvantShopOrder } from "@/lib/advantshop/orders";
 import {
@@ -17,6 +18,7 @@ import { createYooKassaPayment } from "@/lib/yookassa/client";
 import { isYooKassaConfigured } from "@/lib/yookassa/config";
 
 type CreateOrderRequest = {
+  metrikaClientId?: string;
   customer: CheckoutFormData;
   items: CartItem[];
   subtotal: number;
@@ -32,7 +34,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Некорректный запрос" }, { status: 400 });
   }
 
-  if (!body.customer || !Array.isArray(body.items) || body.items.length === 0) {
+  if (!body.customer || !Array.isArray(body.items) || !body.items.some(item => item && !isCartGift(item) && item.quantity > 0)) {
     return NextResponse.json({ error: "Корзина пуста" }, { status: 400 });
   }
 
@@ -135,6 +137,11 @@ export async function POST(request: Request) {
       response.paymentStatus = payment.status;
     }
 
+    const client = body.metrikaClientId || request.headers.get("cookie")?.match(/(?:^|;\s*)_ym_uid=(\d+)/)?.[1];
+    if (typeof client === "string") {
+      await rememberOrder(orderId, total, client, response.paymentId as string | undefined)
+        .catch(() => console.error("[metrika] order attribution unavailable"));
+    }
     return NextResponse.json(response);
   } catch (error) {
     console.error("Order/payment error:", error);

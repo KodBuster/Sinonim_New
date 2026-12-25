@@ -8,9 +8,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { SITE_PHONE_TEL } from "@/lib/contacts";
 import {
+  readClientId,
   trackBeginCheckout,
   trackOrderSubmit,
-  trackPurchase,
+  notifyMaxPurchase,
 } from "@/lib/analytics/metrika";
 import {
   applyPhoneInputChange,
@@ -44,7 +45,7 @@ const initialForm: CheckoutFormData = {
 
 export function CheckoutForm() {
   const router = useRouter();
-  const { items, total, isReady, clearCart } = useCart();
+  const { items, count, total, isReady, clearCart } = useCart();
   const [form, setForm] = useState<CheckoutFormData>(initialForm);
   const [error, setError] = useState<string | null>(null);
   const [outOfStockItems, setOutOfStockItems] = useState<
@@ -65,10 +66,10 @@ export function CheckoutForm() {
 
   useEffect(() => {
     if (!isReady || completedOrder) return;
-    if (items.length === 0) {
+    if (count === 0) {
       router.replace("/cart");
     }
-  }, [isReady, items.length, completedOrder, router]);
+  }, [isReady, count, completedOrder, router]);
 
   useEffect(() => {
     fetch("/api/payments/yookassa/config")
@@ -84,10 +85,10 @@ export function CheckoutForm() {
   }, []);
 
   useEffect(() => {
-    if (!isReady || items.length === 0 || checkoutTrackedRef.current) return;
+    if (!isReady || count === 0 || checkoutTrackedRef.current) return;
     checkoutTrackedRef.current = true;
     trackBeginCheckout(items);
-  }, [isReady, items]);
+  }, [isReady, items, count]);
 
   const updateField = <K extends keyof CheckoutFormData>(
     key: K,
@@ -144,6 +145,7 @@ export function CheckoutForm() {
           customer,
           items,
           subtotal: total,
+          metrikaClientId: await readClientId(),
           personalDataConsent: true,
         }),
       });
@@ -208,7 +210,7 @@ export function CheckoutForm() {
 
       saveOrder(order);
       trackOrderSubmit(order);
-      trackPurchase(order);
+      notifyMaxPurchase(order);
       clearCart();
       setCompletedOrder(order);
     } catch (submitError) {
@@ -304,7 +306,7 @@ export function CheckoutForm() {
     );
   }
 
-  if (items.length === 0) {
+  if (count === 0) {
     return null;
   }
 

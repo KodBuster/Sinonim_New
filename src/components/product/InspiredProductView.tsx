@@ -1,5 +1,7 @@
 "use client";
 
+import { trackProductAction } from "@/lib/analytics/metrika";
+
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProductImage } from "@/components/catalog/ProductImage";
@@ -7,7 +9,6 @@ import { useCart } from "@/context/CartContext";
 import { formatPrice, type ProductDetails } from "@/lib/products";
 import { formatInsertMassLabel } from "@/lib/synthetic-diamond-labels";
 import { splitDescriptionForSeoDisplay } from "@/lib/product-description";
-import { trackAddToCart } from "@/lib/analytics/metrika";
 import { useProductSelection } from "./ProductSelectionContext";
 import styles from "./InspiredProductView.module.css";
 
@@ -20,6 +21,7 @@ export function InspiredProductView({ product, onBack, onClose }: {
   const { addItem, closeCart } = useCart();
   const { selectedSize, setSelectedSize, selectedSizeLabel, price, artNo, diamondWeight } = useProductSelection();
   const [activeImage, setActiveImage] = useState(0);
+  const engaged = useRef(false);
   const [sizeError, setSizeError] = useState(false);
   const backRef = useRef<HTMLButtonElement>(null);
   const sizeRef = useRef<HTMLSelectElement>(null);
@@ -37,11 +39,9 @@ export function InspiredProductView({ product, onBack, onClose }: {
       sizeRef.current?.focus();
       return;
     }
-    addItem({ productSlug: product.slug, name: product.name, image: product.image,
+    addItem({ productSlug: product.slug, baseArtNo: product.artNo, category: product.category, name: product.name, image: product.image,
       price, stoneWeight: diamondWeight, stoneLabel: formatInsertMassLabel(diamondWeight),
       size: selectedSize, artNo });
-    trackAddToCart({ id: artNo ?? product.slug, name: product.name, price,
-      category: product.category, variant: selectedSizeLabel ?? undefined });
     onClose();
     if (checkout) {
       closeCart();
@@ -59,7 +59,13 @@ export function InspiredProductView({ product, onBack, onClose }: {
         <ProductImage src={images[activeImage] || product.image} alt={product.name} fill sizes="360px" className="object-contain" />
       </div>
       {images.length > 1 && <div className={styles.thumbs} aria-label="Фотографии украшения">
-        {images.map((src, index) => <button type="button" key={src} onClick={() => setActiveImage(index)}
+        {images.map((src, index) => <button type="button" key={src} onClick={() => {
+          if (!engaged.current && index !== activeImage) {
+            trackProductAction("gallery_engaged", product.slug);
+            engaged.current = true;
+          }
+          setActiveImage(index);
+        }}
           aria-label={`Фото украшения ${index + 1}`} aria-pressed={index === activeImage}>
           <ProductImage src={src} alt="" fill sizes="42px" className="object-contain" />
         </button>)}

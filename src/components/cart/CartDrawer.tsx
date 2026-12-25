@@ -1,5 +1,7 @@
 "use client";
 
+import { trackProductAction } from "@/lib/analytics/metrika";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/context/CartContext";
@@ -96,6 +98,8 @@ export function CartDrawer() {
       const stoneWeight = getProductCaratWeight(fresh, selectedSize);
       addItem({
         productSlug: fresh.slug,
+        baseArtNo: fresh.artNo,
+        category: fresh.category,
         name: fresh.name,
         image: fresh.image,
         price: getProductSizePrice(fresh, selectedSize),
@@ -136,7 +140,7 @@ export function CartDrawer() {
             <progress max={FREE_DELIVERY_THRESHOLD} value={Math.min(total, FREE_DELIVERY_THRESHOLD)} aria-label="До бесплатной доставки" />
           </div>
           <div className={styles.items}>
-            {items.length ? <>
+            {count ? <>
               <p className={styles.ribbon}>Украшения, которые станут частью вашей истории</p>
               {items.map((item) => isCartGift(item) ? (
                 <article className={styles.item} key={item.id}>
@@ -173,7 +177,7 @@ export function CartDrawer() {
               <Link href="/shop" onClick={closeCart} className={styles.checkout}>Выбрать украшение</Link>
             </div>}
           </div>
-          {items.length > 0 && <footer className={styles.footer}>
+          {count > 0 && <footer className={styles.footer}>
             <details className={styles.details}>
               <summary>Доставка и самовывоз <span aria-hidden="true">+</span></summary>
               <p>Бесплатная доставка от 30 000 ₽. Самовывоз из шоурума — бесплатно. Способ доставки можно выбрать при оформлении.</p>
@@ -209,7 +213,10 @@ export function CartDrawer() {
                     aria-label={`Размер: ${product.name}`}
                     value={active.size}
                     disabled={busy !== null}
-                    onChange={(event) => setSelection({ ...active, size: event.target.value })}
+                    onChange={(event) => {
+                      if (event.target.value) trackProductAction("select_size", active.slug, event.target.value);
+                      setSelection({ ...active, size: event.target.value });
+                    }}
                   >
                     <option value="">Выберите размер</option>
                     {available.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}

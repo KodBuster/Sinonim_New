@@ -1,5 +1,7 @@
 "use client";
 
+import { trackCartChange } from "@/lib/analytics/metrika";
+
 import {
   createContext,
   useCallback,
@@ -29,6 +31,8 @@ type AddToCartInput = {
   stoneWeight: number;
   stoneLabel: string;
   size: string | null;
+  baseArtNo?: string;
+  category?: CartItem["category"];
   artNo?: string;
 };
 
@@ -197,6 +201,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setIsOpen(true);
     const id = buildCartItemId(input.productSlug, input.stoneWeight, input.size);
 
+    trackCartChange({ ...input, id, quantity: 1 }, 1);
     setItems((prev) => {
       const existing = prev.find((item) => item.id === id);
       if (existing) {
@@ -215,6 +220,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
           stoneWeight: input.stoneWeight,
           stoneLabel: input.stoneLabel,
           size: input.size,
+          baseArtNo: input.baseArtNo,
+          category: input.category,
           artNo: input.artNo,
           quantity: 1,
         },
@@ -223,10 +230,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const removeItem = useCallback((id: string) => {
+    const item = items.find(row => row.id === id);
+    if (item) trackCartChange(item, -item.quantity);
     setItems((prev) => prev.filter((item) => item.id !== id));
-  }, []);
+  }, [items]);
 
   const updateQuantity = useCallback((id: string, quantity: number) => {
+    const item = items.find(row => row.id === id);
+    if (item) trackCartChange(item, Math.max(0, quantity) - item.quantity);
     if (quantity < 1) {
       setItems((prev) => prev.filter((item) => item.id !== id));
       return;
@@ -234,7 +245,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems((prev) =>
       prev.map((item) => (item.id === id && !isCartGift(item) ? { ...item, quantity } : item))
     );
-  }, []);
+  }, [items]);
 
   const clearCart = useCallback(() => {
     setItems([]);
