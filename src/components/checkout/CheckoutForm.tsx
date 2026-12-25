@@ -265,9 +265,14 @@ export function CheckoutForm() {
             <div className="flex justify-between text-sm">
               <span className="text-brand-muted">Способ получения</span>
               <span className="text-brand-olive-dark">
-                {isPickup ? "Самовывоз из шоурума" : "Доставка курьером"}
+                {isPickup ? "Самовывоз из офиса" : "Доставка СДЭК"}
               </span>
             </div>
+            {completedOrder.customer.paymentMethod === "on_receipt" && (
+              <p className="text-sm text-brand-muted">
+                {isPickup ? "Оплата в офисе при самовывозе" : "Наложенный платёж при получении в СДЭК"}
+              </p>
+            )}
             {isPickup ? (
               <p className="text-sm text-brand-muted">
                 {SHOWROOM.address}
@@ -402,7 +407,7 @@ export function CheckoutForm() {
                     }`}
                   >
                     <p className="font-heading text-brand-olive-dark mb-1">
-                      Доставка
+                      Доставка СДЭК
                     </p>
                     <p className="text-sm text-brand-muted">
                       {total >= FREE_DELIVERY_THRESHOLD
@@ -459,7 +464,7 @@ export function CheckoutForm() {
                         autoComplete="street-address"
                         value={form.address}
                         onChange={(e) => updateField("address", e.target.value)}
-                        placeholder="Улица, дом"
+                        placeholder="Улица и дом или адрес пункта СДЭК"
                         className="w-full px-4 py-3 rounded-lg border border-brand-olive/20 bg-white text-brand-text placeholder:text-brand-muted/60 focus:outline-none focus:border-brand-olive"
                         required
                       />
@@ -522,8 +527,8 @@ export function CheckoutForm() {
                       </p>
                       <p className="text-sm text-brand-muted">
                         {form.deliveryMethod === "pickup"
-                          ? "В шоуруме при примерке"
-                          : "Курьеру или по ссылке от менеджера"}
+                          ? "Оплата в офисе при самовывозе"
+                          : "Наложенный платёж при получении в СДЭК"}
                       </p>
                     </button>
                   </div>
@@ -700,7 +705,9 @@ export function CheckoutForm() {
                 <p className="text-xs text-brand-muted leading-relaxed">
                   {form.paymentMethod === "yookassa"
                     ? "После подтверждения вы перейдёте на защищённую страницу оплаты ЮKassa."
-                    : "Оплата при получении или по ссылке после подтверждения менеджером."}{" "}
+                    : form.deliveryMethod === "pickup"
+                      ? "Оплатите заказ в офисе при самовывозе."
+                      : "Оплатите заказ наложенным платежом при получении в СДЭК."}{" "}
                   Данные используются только для обработки заказа.
                 </p>
               </div>

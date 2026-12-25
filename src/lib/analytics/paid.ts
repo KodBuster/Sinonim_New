@@ -15,6 +15,7 @@ type Entry = {
   total: number;
   created: number;
   payment?: string;
+  receiptMethod?: "office" | "cdek_cod";
 };
 
 async function read<T>(name: string): Promise<T | undefined> {
@@ -38,16 +39,18 @@ async function once(name: string, value: unknown) {
   }
 }
 
-export async function rememberOrder(order: string, total: number, client: string, payment?: string) {
+export async function rememberOrder(order: string, total: number, client: string, payment?: string,
+  receiptMethod?: Entry["receiptMethod"]) {
   if (!/^\d{1,24}$/.test(client) || !order || !Number.isFinite(total) || total <= 0) return;
   await fs.mkdir(dir, { recursive: true, mode: 0o700 });
-  await once(file(key(order), "order"), { order, total, client, payment, created: now() });
+  await once(file(key(order), "order"), { order, total, client, payment, receiptMethod, created: now() });
 }
 
-export async function confirmPaid(order: string, total: number, payment?: string, paidAt = now()) {
+export async function confirmPaid(order: string, total: number, payment?: string, paidAt = now(),
+  receiptMethod?: Entry["receiptMethod"]) {
   const id = key(order);
   const row = await read<Entry>(file(id, "order"));
-  if (!row || row.payment !== payment || row.total !== total ||
+  if (!row || (row.receiptMethod && row.receiptMethod !== receiptMethod) || row.payment !== payment || row.total !== total ||
       !Number.isSafeInteger(paidAt) || paidAt < row.created - 60 || paidAt > now() + 60) return false;
   await once(file(id, "paid"), paidAt);
   return true;

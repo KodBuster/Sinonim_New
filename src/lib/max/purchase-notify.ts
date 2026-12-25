@@ -27,14 +27,16 @@ function paymentLabel(order: Order): string {
     if (order.paymentStatus === "pending") return "💳 Онлайн (ЮKassa) — ожидает оплаты";
     return "💳 Онлайн (ЮKassa)";
   }
-  return "💵 При получении";
+  return order.customer.deliveryMethod === "pickup"
+    ? "💵 К оплате в офисе при самовывозе"
+    : "💵 Наложенный платёж СДЭК";
 }
 
 function deliveryLabel(order: Order): string {
   if (order.customer.deliveryMethod === "pickup") {
     return "🏪 Самовывоз (шоурум)";
   }
-  return "🚚 Доставка курьером";
+  return "🚚 Доставка СДЭК";
 }
 
 function formatOrderItems(order: Order): string {

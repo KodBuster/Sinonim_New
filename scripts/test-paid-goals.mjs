@@ -14,7 +14,7 @@ let uploads = 0;
 const fetchPayment = async () => payment;
 try {
   await rememberOrder("A", 10900, "12345", payment.id);
-  await rememberOrder("B", 3500, "23456");
+  await rememberOrder("B", 3500, "23456", undefined, "cdek_cod");
   for (const patch of [{ test: true }, { status: "waiting_for_capture" }, { paid: false },
     { status: "canceled" }, { id: "other" }, { metadata: { order_id: "B" } },
     { amount: { value: "10900", currency: "USD" } }, { amount: { value: "1", currency: "RUB" } }]) {
@@ -22,7 +22,8 @@ try {
   }
   assert.equal(await confirmPaid("A", 10900), false);
   assert.equal(await confirmPaid("B", 3499), false);
-  assert.equal(await confirmPaid("B", 3500), true);
+  assert.equal(await confirmPaid("B", 3500, undefined, undefined, "office"), false);
+  assert.equal(await confirmPaid("B", 3500, undefined, undefined, "cdek_cod"), true);
   globalThis.fetch = async (url, options) => {
     assert.match(url, /111384290\/offline_conversions\/upload$/);
     assert.equal(options.headers.Authorization, "OAuth test");

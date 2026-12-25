@@ -10,10 +10,10 @@ export async function POST(request: Request) {
     return new Response(null, { status: 401 });
   }
   const data = await request.json().catch(() => null);
-  if (data?.status !== "paid" || typeof data.orderId !== "string" || !data.orderId ||
+  if (!["office", "cdek_cod"].includes(data?.method) || data?.status !== "paid" || typeof data.orderId !== "string" || !data.orderId ||
       data.currency !== "RUB" || !Number.isFinite(data.amount) || !Number.isSafeInteger(data.paidAt)) {
     return new Response(null, { status: 400 });
   }
-  const accepted = await confirmPaid(data.orderId, data.amount, undefined, data.paidAt);
+  const accepted = await confirmPaid(data.orderId, data.amount, undefined, data.paidAt, data.method);
   return Response.json({ accepted }, { status: accepted ? 200 : 409 });
 }

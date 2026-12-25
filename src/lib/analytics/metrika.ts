@@ -271,6 +271,9 @@ export function trackOrderSubmit(order: Order) {
     reachGoal("order_submit", {
       order_id: order.advantshopOrderNumber ?? order.id,
       order_total: order.total,
+      delivery_method: order.customer.deliveryMethod === "pickup" ? "pickup" : "cdek",
+      payment_method: order.customer.paymentMethod === "yookassa" ? "online" :
+        order.customer.deliveryMethod === "pickup" ? "office" : "cdek_cod",
     });
   });
 }

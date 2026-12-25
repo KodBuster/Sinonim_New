@@ -9,7 +9,7 @@ import { buildFaqPageJsonLd } from "@/lib/warranty-faq";
 export const metadata = buildPageMetadata({
   title: "Доставка и оплата — Синоним",
   description:
-    "Доставка СДЭК и самовывоз из шоурума. Оплата в шоуруме или на сайте картой и по QR через ЮKassa.",
+    "Самовывоз с оплатой в офисе в Москве или доставка СДЭК по России наложенным платежом.",
   path: "/shipping",
 });
 export default function ShippingRoute() {

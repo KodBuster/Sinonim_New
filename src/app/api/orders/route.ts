@@ -38,6 +38,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Корзина пуста" }, { status: 400 });
   }
 
+  if (!["pickup", "delivery"].includes(body.customer.deliveryMethod) ||
+      !["on_receipt", "yookassa"].includes(body.customer.paymentMethod ?? "on_receipt")) {
+    return NextResponse.json({ error: "Проверьте способ получения и оплаты" }, { status: 400 });
+  }
+
   const includesGift = body.items.some(isCartGift);
   if (includesGift) {
     body.items = [...body.items.filter((item) => !isCartGift(item)), CART_GIFT];
@@ -139,7 +144,10 @@ export async function POST(request: Request) {
 
     const client = body.metrikaClientId || request.headers.get("cookie")?.match(/(?:^|;\s*)_ym_uid=(\d+)/)?.[1];
     if (typeof client === "string") {
-      await rememberOrder(orderId, total, client, response.paymentId as string | undefined)
+      const receiptMethod = paymentMethod === "on_receipt"
+        ? customer.deliveryMethod === "pickup" ? "office" : "cdek_cod"
+        : undefined;
+      await rememberOrder(orderId, total, client, response.paymentId as string | undefined, receiptMethod)
         .catch(() => console.error("[metrika] order attribution unavailable"));
     }
     return NextResponse.json(response);
