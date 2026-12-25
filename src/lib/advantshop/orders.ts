@@ -164,7 +164,7 @@ export async function submitAdvantShopOrder(
     revalidate: false,
   });
 
-  if (response.result === false) {
+  if (response.result === false || (!response.obj?.Id && !response.obj?.Number && response.result !== true)) {
     throw new Error(formatAdvantShopErrors(response.errors));
   }
 

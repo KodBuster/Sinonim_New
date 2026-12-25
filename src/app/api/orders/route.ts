@@ -1,3 +1,4 @@
+import { notifyOrder, savePendingNotification } from "@/lib/max/order-notifications";
 import { rememberOrder } from "@/lib/analytics/paid";
 import { NextResponse } from "next/server";
 import { submitAdvantShopOrder } from "@/lib/advantshop/orders";
@@ -68,10 +69,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: validationError }, { status: 400 });
   }
 
-  const subtotal =
-    !includesGift && typeof body.subtotal === "number"
-      ? body.subtotal
-      : getCartTotal(body.items);
+  const subtotal = getCartTotal(body.items);
   const deliveryFee = getDeliveryFee(customer.deliveryMethod, subtotal);
   const total = subtotal + deliveryFee;
   const paymentMethod: PaymentMethod = customer.paymentMethod;
@@ -93,28 +91,42 @@ export async function POST(request: Request) {
   try {
     const sequentialNumber = String(await allocateNextOrderNumber());
 
-    // Пока Sinonim_New в работе: заказы локально, без записи в AdvantShop/1С.
-    // Включить снова: ADVANTSHOP_ORDERS_ENABLED=true
     let orderId = sequentialNumber;
     let advantshopOrderId: number | undefined;
 
-    if (isAdvantShopOrdersEnabled()) {
-      const advantshop = await submitAdvantShopOrder({
-        orderNumber: sequentialNumber,
-        customer,
-        items: body.items,
-        deliveryFee,
-      });
-      // Публичный номер: то, что вернул AdvantShop (обычно совпадает с отправленным 1, 2, 3…)
-      orderId = advantshop.advantshopOrderNumber;
-      advantshopOrderId = advantshop.advantshopOrderId;
-    } else {
-      console.info(
-        "[orders] AdvantShop upload disabled (ADVANTSHOP_ORDERS_ENABLED); local order",
-        orderId,
-      );
+    const uploadEnabled = isAdvantShopOrdersEnabled();
+    let uploadFailed = false;
+    if (uploadEnabled) {
+      try {
+        const advantshop = await submitAdvantShopOrder({
+          orderNumber: sequentialNumber,
+          customer,
+          items: body.items,
+          deliveryFee,
+        });
+        orderId = advantshop.advantshopOrderNumber;
+        advantshopOrderId = advantshop.advantshopOrderId;
+        console.info("[orders] AdvantShop accepted", orderId);
+      } catch (error) {
+        console.error("[orders] AdvantShop upload unconfirmed", orderId, error instanceof Error ? error.name : "Error");
+        if (paymentMethod === "yookassa") {
+          return NextResponse.json({ error: "Не удалось создать заказ в магазине" }, { status: 502 });
+        }
+        uploadFailed = true;
+      }
     }
 
+    const order = {
+      id: orderId,
+      createdAt: new Date().toISOString(),
+      customer,
+      items: body.items,
+      subtotal,
+      deliveryFee,
+      total,
+      advantshopOrderId,
+      advantshopOrderNumber: orderId,
+    };
     const response: Record<string, unknown> = {
       id: orderId,
       advantshopOrderId,
@@ -140,6 +152,15 @@ export async function POST(request: Request) {
       response.paymentId = payment.id;
       response.paymentUrl = paymentUrl;
       response.paymentStatus = payment.status;
+      await savePendingNotification(order, payment.id);
+    } else if (uploadFailed || (!uploadEnabled && process.env.NODE_ENV === "production")) {
+      try {
+        await notifyOrder(order, "⚠️ Проверьте заказ в AdvantShop. Если его нет, внесите вручную.\n\n");
+      } catch {
+        return NextResponse.json({ error: "Не удалось подтвердить заказ. Свяжитесь с магазином." }, { status: 503 });
+      }
+    } else {
+      await notifyOrder(order).catch(() => console.error("[MAX] notification failed", orderId));
     }
 
     const client = body.metrikaClientId || request.headers.get("cookie")?.match(/(?:^|;\s*)_ym_uid=(\d+)/)?.[1];

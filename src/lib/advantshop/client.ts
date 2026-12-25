@@ -180,7 +180,15 @@ async function advantshopRequest<T>(
   options: FetchOptions = {},
   extraHeaders?: Record<string, string>
 ): Promise<T> {
-  const url = buildAdvantShopUrl(getAdvantShopBaseUrl(), path);
+  const creatingOrder = path === "/api/order/add";
+  const base = creatingOrder
+    ? process.env.ADVANTSHOP_ORDERS_BASE_URL?.trim() || getAdvantShopBaseUrl()
+    : getAdvantShopBaseUrl();
+  const url = buildAdvantShopUrl(base, path);
+  if (creatingOrder) {
+    if (url.protocol === "http:") url.protocol = "https:";
+    if (url.protocol !== "https:") throw new Error("AdvantShop orders require HTTPS");
+  }
   url.searchParams.set("apikey", apiKey);
 
   if (options.searchParams) {
@@ -191,7 +199,10 @@ async function advantshopRequest<T>(
     }
   }
 
-  const response = await fetchWithRetry(url.toString(), {
+  // A lost response to order creation must not trigger another POST.
+  const send = creatingOrder ? fetchWithTimeout : fetchWithRetry;
+  const response = await send(url.toString(), {
+    redirect: creatingOrder ? "error" : "follow",
     method: options.method ?? "GET",
     headers: {
       "Content-Type": "application/json",

@@ -105,6 +105,7 @@ export async function maxApiRequest(
   try {
     const dispatcher = getMaxDispatcher();
     const response = await fetch(url, {
+      signal: AbortSignal.timeout(7000),
       method,
       headers: {
         Authorization: authHeader(token),

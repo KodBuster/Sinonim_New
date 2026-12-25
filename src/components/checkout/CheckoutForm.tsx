@@ -11,7 +11,6 @@ import {
   readClientId,
   trackBeginCheckout,
   trackOrderSubmit,
-  notifyMaxPurchase,
 } from "@/lib/analytics/metrika";
 import {
   applyPhoneInputChange,
@@ -210,7 +209,6 @@ export function CheckoutForm() {
 
       saveOrder(order);
       trackOrderSubmit(order);
-      notifyMaxPurchase(order);
       clearCart();
       setCompletedOrder(order);
     } catch (submitError) {

@@ -11,7 +11,8 @@
 - `ADVANTSHOP_CATEGORY_MAP` = `rings:koltso,earrings:sergi,pendants:kole,bracelets:braslet`, если такие URL категорий остаются в AdvantShop.
 - `ADVANTSHOP_ACCOUNT_BASE_URL` = рабочий HTTPS-адрес **той же** витрины AdvantShop. Нужен для входа, если основной URL использует HTTP. У текущего хоста HTTPS не подтвердился. Вход заработает после настройки доступного HTTPS-адреса и проверки входа тестовым покупателем.
 - `ADVANTSHOP_REGISTER_URL` и `ADVANTSHOP_PASSWORD_RESET_URL` = полные HTTPS-ссылки на штатные страницы AdvantShop, если функции включены в магазине.
-- `ADVANTSHOP_ORDERS_ENABLED` = `true`, только когда нужно отправлять заказы сайта в AdvantShop. По умолчанию отправка выключена. История в личном кабинете показывает заказы из AdvantShop.
+- В Amvera заказы по умолчанию отправляются в AdvantShop. Для отключения задайте `ADVANTSHOP_ORDERS_ENABLED=false`. Локально выгрузка включается только явно.
+- Для заказов используется HTTPS на домене каталога. Если у магазина отдельный технический HTTPS-адрес, задайте его в `ADVANTSHOP_ORDERS_BASE_URL`. При отсутствии подтверждения от магазина заказ с оплатой при получении поступит в MAX с просьбой сверить номер вручную.
 - `YOOKASSA_SHOP_ID` — идентификатор магазина для онлайн-оплаты. Настраивается вместе с `YOOKASSA_SECRET_KEY`.
 - `MAX_ADMIN_USER_IDS` или `MAX_ADMIN_CHAT_IDS` — получатели уведомлений о заказах в MAX. Несколько ID разделяются точкой с запятой.
 - `FTP_HOST`, `FTP_USER`, `FTP_REMOTE_PATH` — если для остатков используется FTP. Для локального файла можно задать `STOCKS_CSV_PATH=/data/stocks.csv` и загрузить CSV в хранилище проекта.

@@ -29,8 +29,7 @@ function parseIdList(raw: string | undefined): number[] {
 export function getMaxAdminUserIds(): number[] {
   const raw =
     readEnv("MAX_ADMIN_USER_IDS") ??
-    readEnv("MAX_ADMIN_USER_ID") ??
-    "230495694";
+    readEnv("MAX_ADMIN_USER_ID");
 
   return [...new Set(parseIdList(raw).filter((id) => id > 0))];
 }
