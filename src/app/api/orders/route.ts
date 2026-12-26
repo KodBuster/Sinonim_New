@@ -101,7 +101,8 @@ export async function POST(request: Request) {
         const advantshop = await submitAdvantShopOrder({
           orderNumber: sequentialNumber,
           customer,
-          items: body.items,
+          // Packaging is a storefront bonus, not a catalog SKU.
+          items: body.items.filter(item => !isCartGift(item)),
           deliveryFee,
         });
         orderId = advantshop.advantshopOrderNumber;

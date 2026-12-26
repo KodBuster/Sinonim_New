@@ -40,6 +40,7 @@ type CartContextValue = {
   items: CartItem[];
   total: number;
   count: number;
+  displayCount: number;
   isReady: boolean;
   isOpen: boolean;
   openCart: () => void;
@@ -51,8 +52,6 @@ type CartContextValue = {
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
-const GIFT_ADDED_KEY = "sinonim-gift-12897-added";
-
 function loadCart(): CartItem[] {
   if (typeof window === "undefined") return [];
   try {
@@ -82,21 +81,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const closeCart = useCallback(() => setIsOpen(false), []);
 
   useEffect(() => {
-    const saved = loadCart();
-    let initialItems = saved;
-    try {
-      if (!localStorage.getItem(GIFT_ADDED_KEY)) {
-        if (!saved.some(isCartGift)) {
-          initialItems = [...saved, CART_GIFT];
-          saveCart(initialItems);
-        }
-        localStorage.setItem(GIFT_ADDED_KEY, "1");
-      }
-    } catch {
-      if (!saved.some(isCartGift)) initialItems = [...saved, CART_GIFT];
-    }
-    setItems(initialItems);
-    setIsReady(true);
+    queueMicrotask(() => {
+      const saved = loadCart();
+      setItems([...saved.filter(item => !isCartGift(item)), CART_GIFT]);
+      setIsReady(true);
+    });
   }, []);
 
   useEffect(() => {
@@ -256,6 +245,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       items,
       total: getCartTotal(items),
       count: getCartCount(items),
+      displayCount: items.reduce((sum, item) => sum + item.quantity, 0),
       isReady,
       isOpen,
       openCart,

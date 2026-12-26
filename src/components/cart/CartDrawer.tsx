@@ -27,7 +27,7 @@ async function loadRecommendationDetails(slug: string): Promise<ProductDetails |
 }
 
 export function CartDrawer() {
-  const { items, count, total, isOpen, closeCart, addItem, removeItem, updateQuantity } = useCart();
+  const { items, count, displayCount, total, isOpen, closeCart, addItem, removeItem, updateQuantity } = useCart();
   const dialog = useRef<HTMLDialogElement>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
@@ -132,7 +132,7 @@ export function CartDrawer() {
       <div className={styles.shell}>
         <section className={styles.bag}>
           <header className={styles.header}>
-            <h2 id="cart-drawer-title">Ваша корзина ({count})</h2>
+            <h2 id="cart-drawer-title">Ваша корзина ({displayCount})</h2>
             <button autoFocus type="button" className={styles.icon} onClick={closeCart} aria-label="Закрыть корзину">×</button>
           </header>
           <div className={styles.delivery} aria-live="polite">
@@ -140,7 +140,7 @@ export function CartDrawer() {
             <progress max={FREE_DELIVERY_THRESHOLD} value={Math.min(total, FREE_DELIVERY_THRESHOLD)} aria-label="До бесплатной доставки" />
           </div>
           <div className={styles.items}>
-            {count ? <>
+            {displayCount ? <>
               <p className={styles.ribbon}>Украшения, которые станут частью вашей истории</p>
               {items.map((item) => isCartGift(item) ? (
                 <article className={styles.item} key={item.id}>
@@ -171,8 +171,9 @@ export function CartDrawer() {
                 </div>
                 <button type="button" className={styles.remove} onClick={() => removeItem(item.id)} aria-label={`Удалить: ${item.name}`}>×</button>
               </article>)}
-            </> : <div className={styles.empty}>
-              <h3>Ваша корзина пока пуста</h3>
+            </> : null}
+            {count === 0 && <div className={styles.empty}>
+              <h3>{displayCount ? "Выберите украшение к подарку" : "Ваша корзина пока пуста"}</h3>
               <p>Найдите украшение, которое расскажет о вас.</p>
               <Link href="/shop" onClick={closeCart} className={styles.checkout}>Выбрать украшение</Link>
             </div>}

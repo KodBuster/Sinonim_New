@@ -11,7 +11,7 @@ import { formatPrice } from "@/lib/products";
 export function CartView() {
   const { items, count, total, removeItem, updateQuantity, clearCart } = useCart();
 
-  if (count === 0) {
+  if (items.length === 0) {
     return (
       <section className="py-16 md:py-24">
         <div className="mx-auto max-w-7xl px-4 md:px-6 lg:px-10 text-center">
@@ -143,6 +143,11 @@ export function CartView() {
           </div>
 
           <aside className="lg:col-span-1">
+            {count === 0 ? (
+              <Link href="/shop" className="block rounded-xl bg-brand-terracotta px-6 py-4 text-center text-white">
+                Выбрать украшение
+              </Link>
+            ) : (
             <div className="sticky top-28 bg-brand-surface rounded-xl p-6 shadow-sm space-y-4">
               <h2 className="font-heading text-xl text-brand-olive-dark">
                 Итого
@@ -182,6 +187,7 @@ export function CartView() {
                 Бесплатная доставка при заказе от 30 000 ₽. Самовывоз из шоурума — бесплатно.
               </p>
             </div>
+            )}
           </aside>
         </div>
       </div>

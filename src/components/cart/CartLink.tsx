@@ -26,7 +26,7 @@ function IconCart() {
 }
 
 export function CartLink({ className = "" }: { className?: string }) {
-  const { count, isReady, openCart } = useCart();
+  const { displayCount: count, isReady, openCart } = useCart();
 
   return (
     <Link
@@ -38,7 +38,7 @@ export function CartLink({ className = "" }: { className?: string }) {
       }}
       aria-haspopup="dialog"
       className={`text-brand-olive-dark hover:text-brand-terracotta transition-colors relative ${className || "p-2.5"}`}
-      aria-label={count > 0 ? `Корзина: ${count} товаров` : "Корзина"}
+      aria-label={count > 0 ? `Корзина: ${count}` : "Корзина"}
     >
       <IconCart />
       {isReady && count > 0 && (

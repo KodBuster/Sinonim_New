@@ -39,6 +39,7 @@
 .payment { display: block; margin-top: 10px; text-align: center; color: #777; font-size: 10px; }
 .empty { display: grid; align-content: center; gap: 18px; min-height: 100%; padding: 32px; text-align: center; }
 .empty h3 { font-size: 22px; }
+.item + .empty { min-height: auto; }
 .empty p { color: #777; }
 .recommendations { order: 1; width: 200px; flex-shrink: 0; padding: 20px 16px; background: white; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .recommendations h2 { margin: 0 0 20px; }
