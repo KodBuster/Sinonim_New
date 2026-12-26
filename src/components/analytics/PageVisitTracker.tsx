@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { trackPageVisit } from "@/lib/analytics/metrika";
+import { trackPageView, trackPageVisit } from "@/lib/analytics/metrika";
 
 type PageGoal = {
   goal: string;
@@ -31,22 +31,26 @@ const PAGE_GOALS: PageGoal[] = [
 
 export function PageVisitTracker() {
   const pathname = usePathname();
-  const lastKeyRef = useRef<string | null>(null);
+  const previous = useRef<{ pathname: string; url: string } | null>(null);
 
   useEffect(() => {
-    if (!pathname) return;
+    if (!pathname || previous.current?.pathname === pathname) return;
+
+    // With defer enabled we own the first view as well as App Router navigation.
+    // Keep attribution tags without forwarding order tokens or personal fields.
+    const url = new URL(window.location.href);
+    url.hash = "";
+    for (const key of Array.from(url.searchParams.keys())) {
+      if (!/^(utm_.+|yclid|ysclid|gclid|_openstat|from)$/i.test(key)) {
+        url.searchParams.delete(key);
+      }
+    }
+    const referer = previous.current?.url ?? document.referrer;
+    previous.current = { pathname, url: url.href };
+    trackPageView(url.href, referer);
 
     const entry = PAGE_GOALS.find((item) => item.match(pathname));
-    if (!entry) {
-      lastKeyRef.current = null;
-      return;
-    }
-
-    const key = `${pathname}:${entry.goal}`;
-    if (lastKeyRef.current === key) return;
-    lastKeyRef.current = key;
-
-    trackPageVisit(entry.goal);
+    if (entry) trackPageVisit(entry.goal);
   }, [pathname]);
 
   return null;

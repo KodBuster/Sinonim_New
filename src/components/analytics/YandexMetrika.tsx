@@ -3,19 +3,21 @@ import {
   METRIKA_ID,
   METRIKA_IDS,
   METRIKA_READY_EVENT,
+  WEBVISOR_ID,
 } from "@/lib/analytics/metrika";
 
-const INIT_OPTIONS = `{
-  clickmap:true,
-  trackLinks:true,
-  accurateTrackBounce:true,
-  webvisor:true,
-  ecommerce:'dataLayer'
-}`;
-
-const initCalls = METRIKA_IDS.map(
-  (id) => `ym(${id}, 'init', ${INIT_OPTIONS});`
-).join("\n");
+// Yandex supports session replay on only one counter per document.
+const initCalls = [WEBVISOR_ID, METRIKA_ID].map((id) => {
+  const options = {
+    defer: true,
+    clickmap: true,
+    trackLinks: true,
+    accurateTrackBounce: true,
+    webvisor: id === WEBVISOR_ID,
+    ecommerce: "dataLayer",
+  };
+  return `ym(${id}, 'init', ${JSON.stringify(options)});`;
+}).join("\n");
 
 export function YandexMetrika() {
   return (
@@ -37,7 +39,7 @@ export function YandexMetrika() {
     m[i].l=1*new Date();
     for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
     k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=${METRIKA_ID}', 'ym');
+})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=${WEBVISOR_ID}', 'ym');
 
 ${initCalls}
 

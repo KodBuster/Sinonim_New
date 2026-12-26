@@ -4,8 +4,9 @@ import type { CategorySlug } from "@/lib/products";
 
 /** Основной счётчик Метрики */
 export const METRIKA_ID = 110000084;
+export const WEBVISOR_ID = 111384290;
 /** Все счётчики: события и цели уходят в каждый */
-export const METRIKA_IDS = [METRIKA_ID, 111384290] as const;
+export const METRIKA_IDS = [METRIKA_ID, WEBVISOR_ID] as const;
 export const METRIKA_READY_EVENT = "sinonim:metrika-ready";
 
 const BRAND = "Синоним";
@@ -103,6 +104,10 @@ function callMetrika(method: string, ...args: unknown[]) {
       window.ym?.(counterId, method, ...args);
     }
   });
+}
+
+export function trackPageView(url: string, referer: string) {
+  callMetrika("hit", url, { referer, title: document.title });
 }
 
 export function readClientId(): Promise<string | undefined> {
