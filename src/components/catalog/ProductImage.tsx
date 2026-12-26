@@ -30,7 +30,7 @@ export function ProductImage({
     <Image
       {...props}
       key={currentSrc}
-      src={currentSrc}
+      src={isProxied && !currentSrc.includes("&format=") ? currentSrc + "&format=lossless" : currentSrc}
       alt={alt}
       unoptimized={isProxied}
       onError={() => {

@@ -416,7 +416,8 @@ function GalleryMainMedia({
       fill
       className={objectFit === "cover" ? "object-cover" : "object-contain"}
       sizes={imageSizes}
-      priority={priority}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : "auto"}
     />
   );
 }
@@ -719,6 +720,17 @@ function MobileProductGallery({
   const didSwipe = useRef(false);
   const activeSlide = slides[activeIndex] ?? slides[0];
   const isVideoSlide = activeSlide?.type === "video";
+  const [showPreviews, setShowPreviews] = useState(false);
+  useEffect(() => {
+    const show = () => setShowPreviews(true);
+    if (document.readyState === "complete") show();
+    else window.addEventListener("load", show, { once: true });
+    const timeout = window.setTimeout(show, 4500);
+    return () => {
+      window.removeEventListener("load", show);
+      window.clearTimeout(timeout);
+    };
+  }, []);
 
   const viewerOpen = viewer !== "closed";
   useLayoutEffect(() => {
@@ -785,6 +797,7 @@ function MobileProductGallery({
   };
 
   const preview = (direction: -1 | 1) => {
+    if (!showPreviews && activeIndex === 0) return null;
     if (slides.length < 2) return null;
     const slide = slides[(activeIndex + direction + slides.length) % slides.length];
     return (
@@ -801,7 +814,7 @@ function MobileProductGallery({
         {slide.type === "video" ? (
           <video src={slide.src + "#t=0.1"} muted playsInline preload="metadata" className="pointer-events-none size-full object-cover" />
         ) : (
-          <ProductImage src={slide.src} alt="" fill sizes="80vw" className="object-cover" />
+          <ProductImage src={slide.src} alt="" fill fetchPriority="low" sizes="80vw" className="object-cover" />
         )}
       </button>
     );

@@ -500,6 +500,17 @@ export async function fetchAdvantShopProducts(options?: {
   return Array.from(merged.values());
 }
 
+// Cache only descriptions here. Keep the existing price and stock refresh policy.
+const getDisplayProperties = unstable_cache(
+  async (id: number, sizeId?: number, offerId?: number) =>
+    advantshopClientFetch<AdvantShopPropertiesResponse>(
+      `/api/products/${id}/properties`,
+      { searchParams: { type: "inDetails", sizeId, offerId }, revalidate: false },
+    ),
+  ["display-properties-v1"],
+  { revalidate: CATALOG_REVALIDATE_SECONDS, tags: ["catalog"] },
+);
+
 export async function loadAdvantShopProductDetails(
   summary: Product,
 ): Promise<ProductDetails | undefined> {
@@ -507,10 +518,7 @@ export async function loadAdvantShopProductDetails(
     advantshopClientFetch<AdvantShopProductDetails>(
       `/api/products/${summary.id}`,
     ),
-    advantshopClientFetch<AdvantShopPropertiesResponse>(
-      `/api/products/${summary.id}/properties`,
-      { searchParams: { type: "inDetails" } },
-    ).catch(() => [] as AdvantShopPropertiesResponse),
+    getDisplayProperties(Number(summary.id)).catch(() => [] as AdvantShopPropertiesResponse),
   ]);
 
   const properties = flattenAdvantShopProperties(propertiesResponse);
@@ -634,16 +642,7 @@ async function fetchDiamondWeightsForSizes(
   await mapPool(sizes, 4, async (size) => {
     const offer = offers.find((entry) => entry.sizeId === size.id);
     try {
-      const response = await advantshopClientFetch<AdvantShopPropertiesResponse>(
-        `/api/products/${productId}/properties`,
-        {
-          searchParams: {
-            type: "inDetails",
-            sizeId: size.id,
-            offerId: offer?.offerId,
-          },
-        },
-      );
+      const response = await getDisplayProperties(productId, size.id, offer?.offerId);
       const label = parseDiamondWeightLabelFromProperties(
         flattenAdvantShopProperties(response),
       );
@@ -668,16 +667,7 @@ async function fetchLengthMmForSizes(
   await mapPool(sizes, 4, async (size) => {
     const offer = offers.find((entry) => entry.sizeId === size.id);
     try {
-      const response = await advantshopClientFetch<AdvantShopPropertiesResponse>(
-        `/api/products/${productId}/properties`,
-        {
-          searchParams: {
-            type: "inDetails",
-            sizeId: size.id,
-            offerId: offer?.offerId,
-          },
-        },
-      );
+      const response = await getDisplayProperties(productId, size.id, offer?.offerId);
       const label = parseLengthMmLabelFromProperties(
         flattenAdvantShopProperties(response),
       );

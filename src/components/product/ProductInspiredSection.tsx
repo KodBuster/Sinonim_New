@@ -28,14 +28,14 @@ function InspiredStripThumb({ src }: { src: string }) {
   const poster = framePosterForVideo(src);
 
   return (
-    <video
-      src={src}
-      poster={poster}
+    <ProductImage
+      src={poster}
+      alt=""
+      fill
+      sizes="(max-width: 768px) 28vw, 220px"
+      loading="lazy"
+      fetchPriority="low"
       className="pointer-events-none h-full w-full object-cover"
-      muted
-      playsInline
-      preload="none"
-      aria-hidden
     />
   );
 }
