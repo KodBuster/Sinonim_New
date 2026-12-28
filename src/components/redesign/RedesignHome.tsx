@@ -1,5 +1,6 @@
 "use client";
 
+import { useHolidayDelivery } from "@/components/HolidayDelivery";
 import { trackHeroBannerClick } from "@/lib/analytics/metrika";
 
 import { CarouselChevron } from "@/components/CarouselChevron";
@@ -88,6 +89,7 @@ export function RedesignHome({ socialProducts, productImages }: {
   socialProducts: Record<string, SocialProduct>;
   productImages: Record<string, { image: string; photo?: string; price: number; slug: string }>;
 }) {
+  const holiday = useHolidayDelivery();
   const [slide, setSlide] = useState(0);
   const heroTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const featuredRail = useRef<HTMLDivElement>(null);
@@ -366,6 +368,14 @@ export function RedesignHome({ socialProducts, productImages }: {
           </div>
         </section>
 
+        {holiday && (
+          <Link href="/shipping" className="block bg-[#35452e] px-5 py-6 text-center sm:py-8" style={{color: "#fff"}}>
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#efd59e]">✦ Два подарка от Синоним ✦</span>
+            <span className="mt-2 block font-heading text-2xl leading-tight sm:text-4xl">Подарочная упаковка и бесплатная доставка</span>
+            <span className="mt-2 block text-sm">При любой сумме заказа до 10 января включительно</span>
+          </Link>
+        )}
+
         <div className="grid h-9 grid-cols-[1fr_1fr_1.25fr] items-center gap-1 bg-[#dfe9d5] px-2 text-center font-body text-[10px]/3 font-semibold text-[#263522] sm:flex sm:justify-center sm:gap-8 sm:text-[13px] md:gap-14">
           <span>Родированное серебро</span>
           <span>Гарантия 2 года</span>
@@ -601,7 +611,7 @@ export function RedesignHome({ socialProducts, productImages }: {
               <path d="M11 13h19l-4 19h-9m12-14h7l7 8-1 6h-5m-8 0h-3M4 19h12m-9 6h8m-13 6h7" />
               <circle cx="13" cy="32" r="4" /><circle cx="33" cy="32" r="4" />
             </svg>
-            <span>Бесплатная доставка от {formatPrice(FREE_DELIVERY_THRESHOLD)}</span>
+            <span>Бесплатная доставка {holiday ? "до 10 января" : "от " + formatPrice(FREE_DELIVERY_THRESHOLD)}</span>
           </Link>
           <Link href="/terms">
             <svg viewBox="0 0 48 48" aria-hidden="true">

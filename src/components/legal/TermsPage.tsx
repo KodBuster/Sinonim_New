@@ -1,3 +1,4 @@
+import { DeliveryNotice } from "@/components/HolidayDelivery";
 import Link from "next/link";
 import { LegalPage } from "@/components/legal/LegalPage";
 import { DELIVERY_FEE, FREE_DELIVERY_THRESHOLD } from "@/lib/checkout";
@@ -88,10 +89,10 @@ export function TermsPage() {
             <ul className="list-disc pl-5 space-y-2">
               <li>Доставка по России осуществляется через службу СДЭК до пункта выдачи или курьером.</li>
               <li>
-                Бесплатная доставка предоставляется при сумме заказа от{" "}
+                <DeliveryNotice>Бесплатная доставка предоставляется при сумме заказа от{" "}
                 {FREE_DELIVERY_THRESHOLD.toLocaleString("ru-RU")} ₽. При меньшей сумме
                 стоимость доставки составляет {DELIVERY_FEE.toLocaleString("ru-RU")} ₽,
-                если иное не согласовано при оформлении.
+                если иное не согласовано при оформлении.</DeliveryNotice>
               </li>
               <li>Самовывоз из шоурума осуществляется бесплатно по адресу: {SHOWROOM.address}. Часы работы: {SHOWROOM.hours}.</li>
               <li>Сроки доставки зависят от региона и выбранного тарифа перевозчика.</li>

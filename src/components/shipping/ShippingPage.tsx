@@ -1,3 +1,9 @@
+"use client";
+
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildFaqPageJsonLd } from "@/lib/warranty-faq";
+import { useHolidayDelivery } from "@/components/HolidayDelivery";
+import { HOLIDAY_MESSAGE } from "@/lib/checkout";
 import Link from "next/link";
 import { FaqSection } from "@/components/seo/FaqSection";
 import { SHOWROOM, SITE_PHONE, SITE_PHONE_TEL } from "@/lib/contacts";
@@ -35,7 +41,11 @@ const PAYMENT_OPTIONS = [
   },
 ];
 
-export function ShippingPage() {
+export function ShippingPage({ initialHoliday }: { initialHoliday: boolean }) {
+  const holiday = useHolidayDelivery(initialHoliday);
+  const faq = holiday
+    ? [{ ...SHIPPING_FAQ_ITEMS[0], answer: HOLIDAY_MESSAGE }, ...SHIPPING_FAQ_ITEMS.slice(1)]
+    : SHIPPING_FAQ_ITEMS;
   return (
     <>
       <section className="py-10 md:py-14">
@@ -72,7 +82,7 @@ export function ShippingPage() {
                   {option.text}
                 </p>
                 <p className="text-brand-muted text-sm leading-relaxed">
-                  {option.note}
+                  {holiday && option.title === "СДЭК" ? HOLIDAY_MESSAGE : option.note}
                 </p>
               </div>
             ))}
@@ -127,10 +137,11 @@ export function ShippingPage() {
         </div>
       </section>
 
+      <JsonLd data={buildFaqPageJsonLd(faq)} />
       <FaqSection
         title="Частые вопросы о доставке и оплате"
         subtitle="Сроки, стоимость и способы получения заказа"
-        items={SHIPPING_FAQ_ITEMS}
+        items={faq}
       />
 
       <section className="py-12 md:py-16">

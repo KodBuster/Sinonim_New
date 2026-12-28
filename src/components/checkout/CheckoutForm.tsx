@@ -1,10 +1,11 @@
 ﻿"use client";
 
+import { useHolidayDelivery, syncDeliveryClock } from "@/components/HolidayDelivery";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { ProductQuickViewModal } from "@/components/product/ProductQuickViewModal";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { SITE_PHONE_TEL } from "@/lib/contacts";
 import {
@@ -57,10 +58,8 @@ export function CheckoutForm() {
   const [personalDataConsent, setPersonalDataConsent] = useState(false);
   const checkoutTrackedRef = useRef(false);
 
-  const deliveryFee = useMemo(
-    () => getDeliveryFee(form.deliveryMethod, total),
-    [form.deliveryMethod, total]
-  );
+  const holiday = useHolidayDelivery();
+  const deliveryFee = getDeliveryFee(form.deliveryMethod, total, holiday);
   const orderTotal = total + deliveryFee;
 
   useEffect(() => {
@@ -144,6 +143,7 @@ export function CheckoutForm() {
           customer,
           items,
           subtotal: total,
+          expectedDeliveryFee: deliveryFee,
           metrikaClientId: await readClientId(),
           personalDataConsent: true,
         }),
@@ -160,6 +160,7 @@ export function CheckoutForm() {
         paymentMethod?: PaymentMethod;
         error?: string;
         code?: string;
+        now?: number;
         unavailable?: Array<{
           name: string;
           size: string | null;
@@ -168,6 +169,7 @@ export function CheckoutForm() {
       };
 
       if (!response.ok) {
+        if (data.code === "DELIVERY_CHANGED" && data.now) syncDeliveryClock(data.now);
         if (data.code === "OUT_OF_STOCK") {
           setOutOfStockItems(data.unavailable ?? []);
           setError(
@@ -203,7 +205,7 @@ export function CheckoutForm() {
         trackOrderSubmit(order);
         sessionStorage.setItem(PENDING_ORDER_STORAGE_KEY, JSON.stringify(order));
         sessionStorage.setItem(PENDING_PAYMENT_STORAGE_KEY, data.paymentId);
-        window.location.href = data.paymentUrl;
+        window.location.assign(data.paymentUrl);
         return;
       }
 
@@ -408,7 +410,7 @@ export function CheckoutForm() {
                       Доставка СДЭК
                     </p>
                     <p className="text-sm text-brand-muted">
-                      {total >= FREE_DELIVERY_THRESHOLD
+                      {holiday ? "Бесплатно при любой сумме до 10 января включительно" : total >= FREE_DELIVERY_THRESHOLD
                         ? "Бесплатно"
                         : `от ${formatPrice(DELIVERY_FEE)} · бесплатно от ${formatPrice(FREE_DELIVERY_THRESHOLD)}`}
                     </p>
@@ -671,7 +673,7 @@ export function CheckoutForm() {
                         : "Доставка"}
                     </span>
                     <span>
-                      {deliveryFee === 0 ? "Бесплатно" : formatPrice(deliveryFee)}
+                      {holiday && form.deliveryMethod === "delivery" ? "0 ₽" : deliveryFee === 0 ? "Бесплатно" : formatPrice(deliveryFee)}
                     </span>
                   </div>
                 </div>

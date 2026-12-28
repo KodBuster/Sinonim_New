@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { useHolidayDelivery, DeliveryNotice } from "@/components/HolidayDelivery";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
@@ -22,7 +23,9 @@ const PERK_SLIDE_MS = 450;
 function ProductPerksCarousel() {
   const [index, setIndex] = useState(0);
   const [animate, setAnimate] = useState(true);
-  const trackSlides = [...PRODUCT_PERKS, PRODUCT_PERKS[0]];
+  const holiday = useHolidayDelivery();
+  const trackSlides: string[] = [...PRODUCT_PERKS, PRODUCT_PERKS[0]];
+  if (holiday) trackSlides[1] = "Бесплатная доставка до 10 января";
   const activeDot = index % PRODUCT_PERKS.length;
 
   useEffect(() => {
@@ -80,7 +83,7 @@ function ProductPerksCarousel() {
           <button
             key={perk}
             type="button"
-            aria-label={perk}
+            aria-label={trackSlides[perkIndex]}
             aria-current={perkIndex === activeDot}
             onClick={() => goTo(perkIndex)}
             className={`h-1.5 w-1.5 rounded-full transition-colors ${
@@ -184,6 +187,7 @@ export function ProductConfigurator({
         ) : null}
       </div>
 
+      <DeliveryNotice />
       <ProductRatingShare key={product.slug} slug={product.slug} />
 
       <div className="space-y-4">

@@ -1,3 +1,4 @@
+import { DeliveryNotice } from "@/components/HolidayDelivery";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { buildPageMetadata } from "@/lib/metadata";
@@ -17,6 +18,7 @@ export default function FaqPage() {
         <div className="text-center">
           <p className="text-xs font-semibold tracking-[0.25em] text-brand-terracotta-logo">FAQ</p>
           <h1 className="font-search mt-3 text-4xl md:text-6xl">Частые вопросы</h1>
+          <div className="mt-5"><DeliveryNotice /></div>
           <nav aria-label="Темы вопросов" className="mt-7 flex flex-wrap justify-center gap-2">
             {groups.map(({ title }, index) => (
               <a key={title} href={`#topic-${index}`} className="rounded-full border border-brand-sand px-4 py-2 text-sm transition-colors hover:border-brand-terracotta hover:text-brand-terracotta-logo">

@@ -38,11 +38,16 @@ export const ORDERS_STORAGE_KEY = "sinonim-orders";
 export const FREE_DELIVERY_THRESHOLD = 30_000;
 export const DELIVERY_FEE = 500;
 
+export const HOLIDAY_END = Date.parse("2027-01-11T00:00:00+03:00");
+export const holidayDelivery = (now = Date.now()) => now < HOLIDAY_END;
+export const HOLIDAY_MESSAGE = "До 10 января включительно доставим заказ бесплатно при любой сумме покупки.";
+
 export function getDeliveryFee(
   method: DeliveryMethod,
-  subtotal: number
+  subtotal: number,
+  holiday = holidayDelivery()
 ): number {
-  if (method === "pickup") return 0;
+  if (holiday || method === "pickup") return 0;
   return subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
 }
 

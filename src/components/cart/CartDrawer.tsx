@@ -1,5 +1,6 @@
 "use client";
 
+import { useHolidayDelivery, DeliveryNotice } from "@/components/HolidayDelivery";
 import { trackProductAction } from "@/lib/analytics/metrika";
 
 import Link from "next/link";
@@ -124,6 +125,7 @@ export function CartDrawer() {
     const product = candidates.filter((p) => p.category === category)[index];
     return product ? [product] : [];
   }));
+  const holiday = useHolidayDelivery();
   const remaining = Math.max(0, FREE_DELIVERY_THRESHOLD - total);
 
   return (
@@ -135,10 +137,10 @@ export function CartDrawer() {
             <h2 id="cart-drawer-title">Ваша корзина ({displayCount})</h2>
             <button autoFocus type="button" className={styles.icon} onClick={closeCart} aria-label="Закрыть корзину">×</button>
           </header>
-          <div className={styles.delivery} aria-live="polite">
+          {holiday ? <DeliveryNotice /> : <div className={styles.delivery} aria-live="polite">
             <p>{remaining > 0 ? `До бесплатной доставки — ${formatPrice(remaining)}` : "Ваш заказ доставим бесплатно!"}</p>
             <progress max={FREE_DELIVERY_THRESHOLD} value={Math.min(total, FREE_DELIVERY_THRESHOLD)} aria-label="До бесплатной доставки" />
-          </div>
+          </div>}
           <div className={styles.items}>
             {displayCount ? <>
               <p className={styles.ribbon}>Украшения, которые станут частью вашей истории</p>
@@ -181,11 +183,11 @@ export function CartDrawer() {
           {count > 0 && <footer className={styles.footer}>
             <details className={styles.details}>
               <summary>Доставка и самовывоз <span aria-hidden="true">+</span></summary>
-              <p>Бесплатная доставка от 30 000 ₽. Самовывоз из шоурума — бесплатно. Способ доставки можно выбрать при оформлении.</p>
+              <p>{holiday ? "До 10 января включительно доставка бесплатная от любой суммы." : "Бесплатная доставка от 30 000 ₽."} Самовывоз из шоурума — бесплатно. Способ доставки можно выбрать при оформлении.</p>
             </details>
             <div className={styles.summary}>
               <div className={styles.total}><span>Итого</span><span>{formatPrice(total)}</span></div>
-              <p>Стоимость доставки рассчитывается при оформлении</p>
+              {holiday ? <div className={styles.total}><span>Доставка</span><span>0 ₽</span></div> : <p>Стоимость доставки рассчитывается при оформлении</p>}
               <Link href="/checkout" onClick={closeCart} className={styles.checkout}>Оформить заказ <span aria-hidden="true">→</span></Link>
               <span className={styles.payment}>Способ оплаты можно выбрать при оформлении</span>
             </div>

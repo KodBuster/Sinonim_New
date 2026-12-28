@@ -23,8 +23,13 @@ type CreateOrderRequest = {
   customer: CheckoutFormData;
   items: CartItem[];
   subtotal: number;
+  expectedDeliveryFee?: number;
   personalDataConsent?: boolean;
 };
+
+export function GET() {
+  return NextResponse.json({ now: Date.now() }, { headers: { "Cache-Control": "no-store" } });
+}
 
 export async function POST(request: Request) {
   let body: CreateOrderRequest;
@@ -71,6 +76,13 @@ export async function POST(request: Request) {
 
   const subtotal = getCartTotal(body.items);
   const deliveryFee = getDeliveryFee(customer.deliveryMethod, subtotal);
+  if (body.expectedDeliveryFee !== undefined && deliveryFee !== body.expectedDeliveryFee) {
+    return NextResponse.json({
+      code: "DELIVERY_CHANGED",
+      now: Date.now(),
+      error: "Стоимость доставки изменилась. Проверьте итоговую сумму и подтвердите заказ ещё раз.",
+    }, { status: 409 });
+  }
   const total = subtotal + deliveryFee;
   const paymentMethod: PaymentMethod = customer.paymentMethod;
 

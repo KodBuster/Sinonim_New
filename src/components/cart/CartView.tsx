@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { useHolidayDelivery, DeliveryNotice } from "@/components/HolidayDelivery";
 import { trackCartChange } from "@/lib/analytics/metrika";
 
 import Link from "next/link";
@@ -11,6 +12,7 @@ import { formatPrice } from "@/lib/products";
 export function CartView() {
   const { items, count, total, removeItem, updateQuantity, clearCart } = useCart();
 
+  const holiday = useHolidayDelivery();
   if (items.length === 0) {
     return (
       <section className="py-16 md:py-24">
@@ -58,6 +60,7 @@ export function CartView() {
 
         <div className="grid lg:grid-cols-3 gap-8 lg:gap-10">
           <div className="lg:col-span-2 space-y-4">
+            <DeliveryNotice />
             {items.map((item) => isCartGift(item) ? (
               <article key={item.id} className="flex items-center gap-4 rounded-xl bg-brand-surface p-4 shadow-sm md:p-5">
                 <div className="relative h-24 w-24 shrink-0">
@@ -155,12 +158,17 @@ export function CartView() {
 
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between text-brand-muted">
-                  <span>Товары ({count})</span>
+                  <span>{holiday ? "Украшения" : "Товары"} ({count})</span>
                   <span>{formatPrice(total)}</span>
                 </div>
+                {holiday && items.some(isCartGift) && (
+                  <div className="flex justify-between text-brand-olive-dark">
+                    <span>Подарочная упаковка</span><span>Бесплатно</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-brand-muted">
                   <span>Доставка</span>
-                  <span>Рассчитывается при оформлении</span>
+                  <span>{holiday ? "0 ₽" : "Рассчитывается при оформлении"}</span>
                 </div>
               </div>
 
@@ -184,7 +192,7 @@ export function CartView() {
               </Link>
 
               <p className="text-xs text-brand-muted leading-relaxed">
-                Бесплатная доставка при заказе от 30 000 ₽. Самовывоз из шоурума — бесплатно.
+                {!holiday && "Бесплатная доставка при заказе от 30 000 ₽."} Самовывоз из шоурума — бесплатно.
               </p>
             </div>
             )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import { GiftStrip, useHolidayDelivery } from "./HolidayDelivery";
 import Image from "next/image";
 import Link from "next/link";
 import { CartLink } from "@/components/cart/CartLink";
@@ -52,6 +53,7 @@ type HeaderProps = {
 };
 
 export function Header({ overlay = false }: HeaderProps) {
+  const holiday = useHolidayDelivery();
   const headerRef = useRef<HTMLElement>(null);
   const { openSearch } = useSearchPanel();
 
@@ -81,13 +83,8 @@ export function Header({ overlay = false }: HeaderProps) {
         ref={headerRef}
         className={`group/header fixed inset-x-0 top-0 z-[100] border-b border-transparent bg-white/20 ${overlay ? "lg:bg-white/75" : ""} backdrop-blur-[8px] transition-[background-color,border-color,backdrop-filter] duration-200 hover:border-[var(--color-brand-sand,#e8e8e8)] hover:bg-white hover:backdrop-blur-none`}
       >
-        <div className="grid h-9 grid-cols-[76px_minmax(0,1fr)_76px] items-center gap-1 bg-[#dfe9d5] px-2 font-body text-[#263522] sm:grid-cols-[1fr_auto_1fr] sm:gap-4 sm:px-5">
-          <Link
-            href="/cart"
-            className="col-start-2 text-center text-[10px]/3 font-semibold hover:underline sm:text-[13px]"
-          >
-            ВАШ ПОДАРОК УЖЕ В КОРЗИНЕ
-          </Link>
+        <div className={`grid h-9 grid-cols-[76px_minmax(0,1fr)_76px] items-center gap-1 px-2 font-body sm:grid-cols-[1fr_auto_1fr] sm:gap-4 sm:px-5 ${holiday ? "bg-[#35452e] text-white" : "bg-[#dfe9d5] text-[#263522]"}`}>
+          <GiftStrip />
           <nav aria-label="О компании" className="flex items-center justify-end gap-2 whitespace-nowrap text-[10px] sm:gap-5 sm:text-xs">
             {PROMOTION_NAV_ITEMS.map(({ href, label }) => (
               <Link key={href} href={href} className="inline-flex h-9 items-center hover:underline">
